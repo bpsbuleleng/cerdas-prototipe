@@ -1,0 +1,4 @@
+# Prototipe CERDAS: situs uji internal, jangan ditelusuri atau diindeks.
+# Ini permintaan sopan kepada mesin pencari, bukan pengamanan akses.
+User-agent: *
+Disallow: /
