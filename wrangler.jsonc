@@ -1,0 +1,13 @@
+{
+  // Nama HARUS sama dengan nama Worker di dasbor Cloudflare (Workers & Pages). Bila berbeda, build gagal.
+  "name": "cerdas-prototipe",
+  "compatibility_date": "2026-11-20",
+  // Situs statis: seluruh isi public/ disajikan apa adanya (termasuk _headers dan robots.txt).
+  "assets": {
+    "directory": "./public"
+  },
+  // Menyalakan alamat NAMA.SUBDOMAIN-AKUN.workers.dev supaya situs punya URL.
+  "workers_dev": true,
+  // Mematikan alamat versi (pratinjau) supaya build tidak menambah URL publik.
+  "preview_urls": false
+}
