@@ -127,7 +127,8 @@
     st.bar = ref;
   }
 
-  /* penyaring: tiap judul kolom bertanda data-filter mendapat satu daftar pilihan nilai (dengan jumlahnya) */
+  /* penyaring: tiap judul kolom bertanda data-filter mendapat satu daftar centang nilai (dengan jumlahnya). Dalam satu kolom
+     cukup salah satu nilai yang cocok; antar kolom semuanya harus cocok. */
   function vals(td) {
     var raw = td ? (td.getAttribute('data-v') != null ? td.getAttribute('data-v') : txt(td)) : '';
     return raw.split('|').map(function (s) { return s.trim(); }).filter(function (s) { return s && s !== '-'; });
@@ -148,13 +149,14 @@
       rows.forEach(function (r) { vals(r.cells[c]).forEach(function (v) { count[v] = (count[v] || 0) + 1; }); });
       names = Object.keys(count).sort(cmpStr);
       field.className = 'field';
-      field.innerHTML = '<label class="lbl" for="' + id + '">' + E(label) + '</label><select class="sel" id="' + id + '"><option value="">Semua ' + E(label) + '</option>' +
-        names.map(function (v) { return '<option value="' + E(v) + '">' + E(v) + ' (' + count[v] + ')</option>'; }).join('') + '</select>';
+      var lama = H.filter[fk] || [];
+      field.innerHTML = '<label class="lbl" for="' + id + '">' + E(label) + '</label><select class="sel" multiple id="' + id + '" data-all="Semua ' + E(label) + '">' +
+        names.map(function (v) { return '<option value="' + E(v) + '" data-short="' + E(v) + '"' + (lama.indexOf(v) >= 0 ? ' selected' : '') + '>' + E(v) + ' (' + count[v] + ')</option>'; }).join('') + '</select>';
       bar.appendChild(field);
       var s = field.querySelector('select');
-      if (H.filter[fk] && count[H.filter[fk]]) s.value = H.filter[fk];
       s.addEventListener('change', function () {
-        if (s.value) H.filter[fk] = s.value; else delete H.filter[fk];
+        var p = C.pilihan(s);
+        if (p.length) H.filter[fk] = p; else delete H.filter[fk];
         run(true);
       });
       sels.push({ c: c, s: s, fk: fk });
@@ -164,13 +166,20 @@
     bar.appendChild(span);
     var reset = document.createElement('button');
     reset.type = 'button'; reset.className = 'btn sm'; reset.textContent = 'Setel ulang';
-    reset.addEventListener('click', function () { sels.forEach(function (x) { x.s.value = ''; delete H.filter[x.fk]; }); run(true); });
+    reset.addEventListener('click', function () {
+      sels.forEach(function (x) {
+        Array.prototype.forEach.call(x.s.options, function (o) { o.selected = false; });
+        if (x.s._cbx) x.s._cbx.refresh();
+        delete H.filter[x.fk];
+      });
+      run(true);
+    });
     bar.appendChild(reset);
     box.parentNode.insertBefore(bar, box);
     function run(say) {
-      var n = 0, on = sels.filter(function (x) { return x.s.value; });
+      var n = 0, on = sels.map(function (x) { return { c: x.c, p: C.pilihan(x.s) }; }).filter(function (x) { return x.p.length; });
       rows.forEach(function (r) {
-        var ok = on.every(function (x) { return vals(r.cells[x.c]).indexOf(x.s.value) >= 0; });
+        var ok = on.every(function (x) { return vals(r.cells[x.c]).some(function (v) { return x.p.indexOf(v) >= 0; }); });
         r.hidden = !ok;
         if (ok) n += 1;
       });

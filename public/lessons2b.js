@@ -23,7 +23,7 @@
       S.info('Menunggu keputusan', 'Item berstatus <b>Menunggu verifikasi</b> dengan jenis pengajuan tidak berlaku. Subbag Umum yang akan memutuskan.'),
       S.peran('UMUM'),
       S.nav('Buka Antrian Verifikasi', 'Klik <b>Antrian Verifikasi</b>.', '#/antrian'),
-      S.klik('Lihat pengajuan', 'Klik <b>Pengajuan tidak berlaku</b>.', '[data-action="antrian"][data-val="tb"]', { ok: function () { return C.state.antrian === 'tb'; } }),
+      S.klik('Lihat pengajuan', 'Klik <b>Pengajuan tidak berlaku</b>.', '[data-action="antrian"][data-val="tb"]', { ok: function () { return C.state.antrian.indexOf('tb') >= 0; } }),
       S.klik('Setujui', 'Klik <b>Setujui</b> pada pengajuan tadi. Anda juga dapat memilih <b>Tolak</b>; item lalu kembali ke PJ.', function () { return document.querySelector('[data-action="a-setuju-tb"][data-i="' + T.ctx.i + '"]'); }, { ok: function () { var it = S.item(); return !!it && it.status === 'TB'; } }),
       S.info('Tidak berlaku', 'Item menjadi <b>Tidak berlaku</b> dan tidak dihitung dalam persentase kelengkapan paket.')
     ]

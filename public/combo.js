@@ -1,6 +1,8 @@
 /* combo.js: setiap <select> menjadi daftar pilihan yang dapat dicari. <select> aslinya tetap berada di DOM, tidak terlihat
    (nilai, id, atribut data-*, dan peristiwa ubah tidak berubah, jadi kode lain dan tutorial tidak perlu tahu). Yang tampak
-   adalah tombol pemicu dan panel berisi kolom cari. Kecualikan sebuah select dengan atribut data-native. */
+   adalah tombol pemicu dan panel berisi kolom cari. <select multiple> menjadi daftar centang: panel tetap terbuka selama
+   memilih, tiap centang langsung memicu peristiwa ubah, dan tanpa centang berarti semua (teksnya dari atribut data-all;
+   atribut data-short pada option dipakai sebagai teks ringkas di tombol). Kecualikan sebuah select dengan atribut data-native. */
 (function () {
   var C = window.CERDAS, H = C.enh;
   var NATIVE_VALUE = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
@@ -34,18 +36,21 @@
   function openPanel(sel, btn, seed, name) {
     if (btn.disabled) return;
     if (current) current.close(false);
-    var opts = [], i, o;
-    for (i = 0; i < sel.options.length; i++) {
-      o = sel.options[i];
-      opts.push({ i: i, v: o.value, t: clean(o.textContent), k: norm(o.textContent), d: o.disabled });
+    var multi = sel.multiple, opts = [];
+    function baca() {
+      opts = Array.prototype.map.call(sel.options, function (o, i) { return { i: i, v: o.value, t: clean(o.textContent), k: norm(o.textContent), d: o.disabled }; });
     }
+    baca();
     var pid = H.nextId('cbxp'), lid = pid + '-l', host = btn.closest('.overlay') || document.body;
     var pop = document.createElement('div');
-    pop.className = 'cbx-pop'; pop.id = pid;
+    pop.className = 'cbx-pop' + (multi ? ' multi' : ''); pop.id = pid;
     pop.innerHTML = '<div class="cbx-sh">' + C.ic('search', 'sm') + '<input class="cbx-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="' + lid +
-      '" aria-label="Cari ' + esc(name || 'pilihan') + '" placeholder="Cari..."></div><ul class="cbx-list" id="' + lid + '" role="listbox" aria-label="' + esc(name || 'Pilihan') + '"></ul><div class="sr-only" role="status" aria-live="polite"></div>';
+      '" aria-label="Cari ' + esc(name || 'pilihan') + '" placeholder="Cari..."></div>' +
+      (multi ? '<div class="cbx-tools"><button type="button" class="btn sm" data-cbx="semua">Pilih semua</button><button type="button" class="btn sm" data-cbx="kosong">Kosongkan</button><span class="grow"></span><button type="button" class="btn sm primary" data-cbx="tutup">Selesai</button></div>' : '') +
+      '<ul class="cbx-list" id="' + lid + '" role="listbox"' + (multi ? ' aria-multiselectable="true"' : '') + ' aria-label="' + esc(name || 'Pilihan') + '"></ul><div class="sr-only" role="status" aria-live="polite"></div>';
     host.appendChild(pop);
     var q = pop.querySelector('.cbx-q'), ul = pop.querySelector('.cbx-list'), live = pop.querySelector('[role=status]'), shown = [], act = -1;
+    var bSemua = pop.querySelector('[data-cbx=semua]'), bKosong = pop.querySelector('[data-cbx=kosong]');
 
     function scrollTo(li) {
       var top = li.offsetTop, bottom = top + li.offsetHeight;
@@ -61,17 +66,27 @@
         if (scroll) scrollTo(items[n]);
       } else q.removeAttribute('aria-activedescendant');
     }
-    function draw(text) {
-      var toks = norm(text).split(/\s+/).filter(Boolean), n, start = -1;
+    function dipilih(x) { return multi ? sel.options[x.i].selected : x.i === sel.selectedIndex; }
+    /* tetap: nomor baris aktif yang dipertahankan saat daftar digambar ulang setelah sebuah centang */
+    function draw(text, tetap) {
+      var toks = norm(text).split(/\s+/).filter(Boolean), n, start = -1, jml = multi ? C.pilihan(sel).length : 0;
       shown = opts.filter(function (x) { return toks.every(function (t) { return x.k.indexOf(t) >= 0; }); });
       ul.innerHTML = shown.length ? shown.map(function (x, k) {
-        var on = x.i === sel.selectedIndex;
-        return '<li role="option" id="' + pid + '-o' + k + '" data-n="' + k + '" aria-selected="' + on + '"' + (x.d ? ' aria-disabled="true"' : '') + (x.v === '' ? ' class="ph"' : '') + '><span class="cbx-ot">' + mark(x.t, toks) + '</span>' + (on ? C.ic('tick', 'sm') : '') + '</li>';
+        var on = dipilih(x), isi = '<span class="cbx-ot">' + mark(x.t, toks) + '</span>';
+        return '<li role="option" id="' + pid + '-o' + k + '" data-n="' + k + '" aria-selected="' + on + '"' + (x.d ? ' aria-disabled="true"' : '') + (x.v === '' ? ' class="ph"' : '') + '>' +
+          (multi ? '<span class="cbx-box" aria-hidden="true"></span>' + isi : isi + (on ? C.ic('tick', 'sm') : '')) + '</li>';
       }).join('') : '<li class="cbx-empty" role="presentation">Tidak ada hasil untuk &ldquo;' + esc(text) + '&rdquo;</li>';
-      live.textContent = shown.length ? shown.length + ' pilihan' : 'Tidak ada hasil';
-      if (!toks.length) { for (n = 0; n < shown.length; n++) if (shown[n].i === sel.selectedIndex && !shown[n].d) start = n; }
+      live.textContent = shown.length ? shown.length + ' pilihan' + (multi ? ', ' + jml + ' dipilih' : '') : 'Tidak ada hasil';
+      if (multi) {
+        bSemua.textContent = toks.length ? 'Pilih ' + shown.length + ' hasil' : 'Pilih semua';
+        bSemua.disabled = !shown.some(function (x) { return !x.d && !dipilih(x); });
+        bKosong.textContent = jml ? 'Kosongkan (' + jml + ')' : 'Kosongkan';
+        bKosong.disabled = !jml;
+      }
+      if (tetap != null) start = Math.min(tetap, shown.length - 1);
+      else if (!toks.length) { for (n = 0; n < shown.length; n++) if (dipilih(shown[n]) && !shown[n].d) { start = n; if (multi) break; } }
       if (start < 0) { for (n = 0; n < shown.length; n++) if (!shown[n].d) { start = n; break; } }
-      act = -1; setAct(start, true);
+      act = -1; setAct(start, tetap == null);
     }
     function move(delta) {
       var n = act, c = shown.length, t = 0;
@@ -81,7 +96,7 @@
     }
     function place() {
       var r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
-      var w = Math.min(Math.max(r.width, 240), 440, vw - 16), left = Math.min(Math.max(8, r.left), vw - w - 8);
+      var w = Math.min(Math.max(r.width, multi ? 360 : 240), 440, vw - 16), left = Math.min(Math.max(8, r.left), vw - w - 8);
       var below = vh - r.bottom - 8, above = r.top - 8, up = below < 220 && above > below, h = Math.max(150, Math.min(340, up ? above : below));
       pop.style.width = w + 'px'; pop.style.left = left + 'px'; pop.style.maxHeight = h + 'px';
       if (up) { pop.style.top = 'auto'; pop.style.bottom = (vh - r.top + 4) + 'px'; } else { pop.style.bottom = 'auto'; pop.style.top = (r.bottom + 4) + 'px'; }
@@ -95,6 +110,38 @@
       btn.setAttribute('aria-expanded', 'false'); btn.removeAttribute('aria-controls');
       if (current === inst) current = null;
       if (focusBack) btn.focus();
+    }
+    /* daftar centang: gambar ulang lalu beri tahu halaman. Bila halaman digambar ulang penuh, panel disambungkan ke select baru
+       (rebind), jadi tetap terbuka dengan kata kunci dan posisi gulir yang sama */
+    function kirim() {
+      var top = ul.scrollTop, s = sel;
+      s._cbx.refresh();
+      draw(q.value, act); ul.scrollTop = top;
+      s.dispatchEvent(new Event('input', { bubbles: true }));
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    function toggle(x) {
+      if (!x || x.d) return;
+      sel.options[x.i].selected = !sel.options[x.i].selected;
+      kirim();
+    }
+    function fokus() {
+      if (window.matchMedia && matchMedia('(pointer:coarse)').matches) { pop.tabIndex = -1; pop.focus({ preventScroll: true }); }
+      else q.focus({ preventScroll: true });
+    }
+    function alat(k) {
+      if (k === 'tutup') { close(true); return; }
+      if (k === 'semua') shown.forEach(function (x) { if (!x.d) sel.options[x.i].selected = true; });
+      else Array.prototype.forEach.call(sel.options, function (o) { o.selected = false; });
+      fokus();
+      kirim();
+    }
+    function rebind(baru) {
+      var top = ul.scrollTop;
+      sel = baru; btn = baru._cbx.btn; inst.sel = sel; inst.btn = btn;
+      btn.setAttribute('aria-expanded', 'true'); btn.setAttribute('aria-controls', lid);
+      baca(); draw(q.value, act); ul.scrollTop = top;
+      setTimeout(function () { if (current === inst) { place(); ul.scrollTop = top; } }, 0); /* sesudah posisi gulir halaman dipulihkan */
     }
     function choose(x) {
       if (!x || x.d) return;
@@ -113,7 +160,7 @@
       var r = btn.getBoundingClientRect();
       if (r.bottom < 0 || r.top > window.innerHeight) close(false); else place();
     }
-    var inst = { sel: sel, btn: btn, close: close };
+    var inst = { sel: sel, btn: btn, multi: multi, close: close, rebind: rebind };
     current = inst;
 
     pop.addEventListener('mousedown', function (e) { if (e.target !== q) e.preventDefault(); });
@@ -122,7 +169,16 @@
     });
     ul.addEventListener('click', function (e) {
       var li = e.target.closest('[role=option]');
-      if (li) choose(shown[+li.getAttribute('data-n')]);
+      if (li) (multi ? toggle : choose)(shown[+li.getAttribute('data-n')]);
+    });
+    pop.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cbx]');
+      if (b) alat(b.getAttribute('data-cbx'));
+    });
+    pop.addEventListener('keydown', function (e) {
+      if (!e.target.closest('[data-cbx]')) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+      else if (e.key === 'Tab' && !e.shiftKey && e.target.getAttribute('data-cbx') === 'tutup') close(true);
     });
     ul.addEventListener('mousemove', function (e) {
       var li = e.target.closest('[role=option]'), n = li ? +li.getAttribute('data-n') : -1;
@@ -133,9 +189,9 @@
       var k = e.key;
       if (k === 'ArrowDown') { e.preventDefault(); move(1); }
       else if (k === 'ArrowUp') { e.preventDefault(); move(-1); }
-      else if (k === 'Enter') { e.preventDefault(); choose(shown[act]); }
+      else if (k === 'Enter') { e.preventDefault(); (multi ? toggle : choose)(shown[act]); }
       else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
-      else if (k === 'Tab') close(true);
+      else if (k === 'Tab' && (!multi || e.shiftKey)) close(true); /* pada daftar centang, Tab maju ke tombol alat */
     });
     document.addEventListener('mousedown', outside, true);
     window.addEventListener('resize', onResize);
@@ -150,21 +206,31 @@
   }
 
   function enhance(sel) {
-    if (sel._cbx || sel.hasAttribute('data-native') || sel.multiple || sel.size > 1 || !sel.parentNode) return;
-    var wrap = document.createElement('span'), btn = document.createElement('button'), val = document.createElement('span');
+    if (sel._cbx || sel.hasAttribute('data-native') || (!sel.multiple && sel.size > 1) || !sel.parentNode) return;
+    var wrap = document.createElement('span'), btn = document.createElement('button'), val = document.createElement('span'), num = document.createElement('span');
     var lab = sel.id && window.CSS && CSS.escape ? document.querySelector('label[for="' + CSS.escape(sel.id) + '"]') : null;
     var base = sel.getAttribute('aria-label') || '', name = lab ? clean(lab.textContent) : base;
     wrap.className = 'cbx' + (sel.style.width === 'auto' ? ' inline' : '');
     btn.type = 'button'; btn.className = 'cbx-btn'; btn.id = sel.id ? sel.id + '-cbx' : H.nextId('cbx');
     btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
     val.className = 'cbx-val';
+    num.className = 'cbx-n'; num.hidden = true;
+    btn.appendChild(num);
     btn.appendChild(val);
     btn.insertAdjacentHTML('beforeend', C.ic('chev-d', 'sm cbx-chev'));
     if (lab) { if (!lab.id) lab.id = 'lb-' + sel.id; btn.setAttribute('aria-labelledby', lab.id + ' ' + btn.id); }
     function refresh() {
-      var o = sel.options[sel.selectedIndex], t = o ? clean(o.textContent) : '';
+      var o = sel.options[sel.selectedIndex], t = o ? clean(o.textContent) : '', kosong = !o || o.value === '';
+      if (sel.multiple) {
+        var p = Array.prototype.filter.call(sel.options, function (x) { return x.selected; });
+        t = p.length ? p.map(function (x) { return x.getAttribute('data-short') || clean(x.textContent); }).join(', ') : sel.getAttribute('data-all') || 'Semua';
+        kosong = !p.length;
+        num.hidden = p.length < 2; num.textContent = p.length < 2 ? '' : p.length;
+        btn.classList.toggle('on', !kosong);
+        btn.title = kosong ? '' : t;
+      }
       val.textContent = t || ' ';
-      btn.classList.toggle('ph', !o || o.value === '');
+      btn.classList.toggle('ph', kosong);
       btn.disabled = sel.disabled;
       btn.classList.toggle('invalid', sel.classList.contains('invalid'));
       if (!lab && base) btn.setAttribute('aria-label', base + ': ' + t);
@@ -191,7 +257,10 @@
   }
 
   H.add(function (root) {
-    if (current && !document.body.contains(current.btn)) current.close(false);
     Array.prototype.forEach.call(root.querySelectorAll('select'), enhance);
+    if (current && !document.body.contains(current.btn)) {
+      var baru = current.multi && current.sel.id ? document.getElementById(current.sel.id) : null;
+      if (baru && baru.multiple && baru._cbx) current.rebind(baru); else current.close(false);
+    }
   });
 })();

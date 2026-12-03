@@ -68,6 +68,7 @@
       if (!e.target.closest('[data-dlg="ok"]')) return;
       S.awal(); S.hapus();
       C.state.wiz = null; C.state.paket.sel = {}; C.state.detail.item = null; C.state.dsort = null;
+      C.resetFilters(); C.state.spj = {}; /* nomor paket dipakai ulang sesudah data disetel ulang */
       if (C.enh) { C.enh.sort = {}; C.enh.filter = {}; }
       d.close();
       C.toast('Data demo disetel ulang.', 'ok'); C.render(true);
@@ -90,6 +91,7 @@
       S.off = false;
       C.session = b.sesi; C.saveSession();
       C.state.detail = { tab: 'checklist', item: null, ver: null, page: 1 }; C.state.wiz = null; C.notifOpen = false;
+      C.resetFilters(); C.state.spj = {};
       if (C.enh) { C.enh.sort = {}; C.enh.filter = {}; }
       setTimeout(function () { C.render(true); }, 0);
     };

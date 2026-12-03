@@ -470,3 +470,17 @@ th[aria-sort] .thbtn{color:var(--tinta-900)}
 @media (max-width:767px){.kpis.k4{grid-template-columns:repeat(2,1fr)}.cl-row{grid-template-areas:"no nm go" "no st st" "no dt dt" "no bk bk"}.top::after{height:2px}}
 .grid2>*,.grid3>*{min-width:0}
 @media (max-width:767px){.npanel{position:fixed;left:12px;right:12px;top:64px;width:auto}}
+
+/* === 3 Des 2026: penyaring pilih-banyak dan Filter SPJ === */
+.filters>.field:first-child{flex:1 1 220px;max-width:300px}
+.cbx-btn.on{border-color:var(--biru-700);background:var(--biru-50)}
+.cbx-n{flex:none;min-width:18px;padding:0 5px;border-radius:9px;background:var(--biru-700);color:#fff;font:600 11px/18px var(--font);text-align:center}
+.cbx-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--kertas-200)}
+.cbx-pop.multi .cbx-list li{justify-content:flex-start}
+.cbx-pop.multi .cbx-list li[aria-selected=true]{font-weight:600}
+.cbx-box{position:relative;flex:none;width:16px;height:16px;border:1.5px solid var(--garis-kontrol);border-radius:3px;background:var(--kertas-0)}
+li[aria-selected=true]>.cbx-box{border-color:var(--biru-700);background:var(--biru-700)}
+li[aria-selected=true]>.cbx-box::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cbx-ot{min-width:0;overflow-wrap:anywhere}
+.chip-sep{align-self:stretch;width:1px;margin:0 4px;background:var(--garis-kontrol);opacity:.5}
+@media (max-width:767px){.filters>.field,.filters>.field:first-child{flex:1 1 100%;max-width:none}}

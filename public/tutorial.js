@@ -10,11 +10,11 @@
   T.reset = function (peran, hash, uid) {
     T.qa('.overlay').forEach(function (o) { o.parentNode.removeChild(o); });
     C.seedAll();
-    Object.keys(C.filters).forEach(function (k) { C.filters[k] = 'all'; });
-    C.state.paket = { q: '', sort: 'kode', dir: 'asc', page: 1, sel: {}, status: 'all' };
+    C.resetFilters();
+    C.state.paket = { q: '', sort: 'kode', dir: 'asc', page: 1, sel: {}, status: [] };
     C.state.tugasQ = ''; C.notifOpen = false;
     C.state.detail = { tab: 'checklist', item: null, ver: null, page: 1 };
-    C.state.antrian = 'semua'; C.state.tugas = 'perlu'; C.state.wiz = null; C.state.menu = false; C.state.tab = 'tim';
+    C.state.antrian = []; C.state.tugas = ['perlu']; C.state.arsipF = []; C.state.spj = {}; C.state.wiz = null; C.state.menu = false; C.state.tab = 'tim';
     C.state.dsort = null;
     if (C.enh) { C.enh.sort = {}; C.enh.filter = {}; }
     C.setRole(peran);

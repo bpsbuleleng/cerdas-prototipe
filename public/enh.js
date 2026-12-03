@@ -4,6 +4,10 @@
   var C = window.CERDAS;
   var H = C.enh = { fns: [], sort: {}, filter: {} };
   H.add = function (fn) { H.fns.push(fn); };
+  /* nilai yang sedang dicentang pada sebuah <select multiple> */
+  C.pilihan = function (sel) {
+    return Array.prototype.filter.call(sel.options, function (o) { return o.selected; }).map(function (o) { return o.value; });
+  };
   H.run = function (root) {
     root = root || document;
     H.fns.forEach(function (fn) { fn(root); });

@@ -12,8 +12,8 @@
   A.dtab = function (el) { C.state.detail.tab = at(el, 'data-tab'); C.render(); };
   A['pdf-page'] = function (el) { var D = C.state.detail; D.page = Math.max(1, (D.page || 1) + parseInt(at(el, 'data-dir'), 10)); C.render(); };
   A.unduh = function (el) { C.toast('Prototipe tidak mengunduh berkas. Aplikasi sebenarnya mengunduh ' + at(el, 'data-name') + '.'); };
-  A.antrian = function (el) { C.state.antrian = at(el, 'data-val'); C.render(); };
-  A.tugas = function (el) { C.state.tugas = at(el, 'data-val'); C.render(); };
+  A.antrian = function (el) { C.state.antrian = C.togel(C.state.antrian, at(el, 'data-val')); C.render(); };
+  A.tugas = function (el) { C.state.tugas = C.togel(C.state.tugas, at(el, 'data-val')); C.render(); };
   A['reset-data'] = function () {
     var d = C.dlg({ title: 'Setel ulang data demo', body: '<p>Semua perubahan yang Anda buat pada prototipe akan hilang dan data kembali ke keadaan awal.</p>',
       foot: '<button class="btn" data-dlg="close">Batal</button><button class="btn danger" data-dlg="ok">Setel ulang</button>' });
@@ -27,9 +27,10 @@
   };
   var H = C.H = {
     role: function (t) { C.setRole(t.value); C.state.paket.sel = {}; C.state.wiz = null; C.state.menu = false; C.render(true); },
-    filter: function (t) { C.filters[at(t, 'data-key')] = t.value; C.state.paket.page = 1; C.render(); },
+    filter: function (t) { C.filters[at(t, 'data-key')] = C.pilihan(t); C.state.paket.page = 1; C.render(); },
+    spj: function (t) { C.state.spj[at(t, 'data-hal')] = C.pilihan(t); C.render(); },
     'dash-sort-sel': function (t) { C.state.dsort = t.value ? { key: t.value, dir: t.value === 'nama' ? 'asc' : 'desc' } : null; C.render(); },
-    'cl-pj': function (t) { C.state.detail.fpj = t.value; C.render(); },
+    'cl-pj': function (t) { C.state.detail.fpj = C.pilihan(t); C.render(); },
     'cl-sort-sel': function (t) { var D = C.state.detail; D.csort = t.value; D.cdir = C.clFirstDir(t.value); C.render(); },
     psort: function (t) { var s = C.state.paket, k = t.value; s.sort = k; s.dir = (k === 'tanggal' || k === 'progres') ? 'desc' : 'asc'; s.page = 1; C.refreshTable(); },
     sel: function (t) {

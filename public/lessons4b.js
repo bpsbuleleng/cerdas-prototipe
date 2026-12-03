@@ -9,9 +9,9 @@
     penutup: 'Pimpinan memantau tanpa mengubah. Dokumen yang tertahan dan laporan selalu tersedia dari menu.',
     langkah: [
       S.info('Dasbor pimpinan', 'Kartu di atas merangkum kelengkapan seluruh paket menurut lima status. Pimpinan memantau dan tidak mengubah data.', '.kpis'),
-      S.klik('Telusuri per tim', 'Klik nama sebuah tim pada daftar progres. Seluruh dasbor langsung menyaring ke tim itu.', '[data-action="drill"]', { ok: function () { return C.filters.tim !== 'all'; } }),
+      S.klik('Telusuri per tim', 'Klik nama sebuah tim pada daftar progres. Seluruh dasbor langsung menyaring ke tim itu.', '[data-action="drill"]', { ok: function () { return C.filters.tim.length > 0; } }),
       S.klik('Lihat per akun', 'Klik tab <b>Per akun</b> untuk melihat kemajuan menurut akun belanja.', '[data-action="tab"][data-tab="akun"]', { ok: function () { return C.state.tab === 'akun'; } }),
-      S.klik('Setel ulang filter', 'Klik <b>Setel ulang</b> untuk menghapus semua saringan.', '[data-action="filter-reset"]', { ok: function () { return C.filters.tim === 'all'; } }),
+      S.klik('Setel ulang filter', 'Klik <b>Setel ulang</b> untuk menghapus semua saringan.', '[data-action="filter-reset"]', { ok: function () { return !C.filters.tim.length; } }),
       S.nav('Perlu Tindak Lanjut', 'Klik <b>Perlu Tindak Lanjut</b>.', '#/tindak-lanjut'),
       S.info('Dokumen tertahan', 'Daftar ini memuat dokumen yang melewati tenggat: belum diserahkan 24 jam sejak paket dibuat, belum diperbaiki 24 jam sejak dikembalikan, atau terlalu lama menunggu Umum. Lonceng di kanan atas menampilkan daftar yang sama.', '.tblwrap'),
       S.nav('Laporan dan Ekspor', 'Klik <b>Laporan dan Ekspor</b>.', '#/laporan'),

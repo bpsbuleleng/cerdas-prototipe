@@ -116,10 +116,13 @@
     C.toast('Rekap Excel dibuat: ' + nm + ' (' + pakets.length + ' paket).', 'ok');
   };
   C.A['rekap-xlsx'] = function (el) {
-    var k = el.getAttribute('data-k'), v = el.getAttribute('data-v'), L = C.visiblePaket().slice().sort(function (a, b) { return a.kode < b.kode ? -1 : 1; });
+    var k = el.getAttribute('data-k'), v = el.getAttribute('data-v'), hal = C.state.route && C.state.route.name;
+    var L = (k === 'paket' ? C.V.paketRows() : C.visiblePaket()).slice().sort(function (a, b) { return a.kode < b.kode ? -1 : 1; }); /* daftar Paket SPJ: mengikuti filter dan pencariannya */
+    if (hal === 'laporan' || hal === 'arsip') L = L.filter(function (p) { return C.spjLolos(hal, p); });
+    var tersaring = k === 'filter' || (k === 'paket' && L.length < C.visiblePaket().length) || (k === 'semua' && C.spjSel('laporan').length > 0);
     if (k === 'akun') { L = L.filter(function (p) { return p.akun === v && p.status === 'SELESAI'; }); return C.rekapXlsx(L, 'arsip-akun-' + v); }
     if (k === 'arsip') { L = L.filter(function (p) { return p.status === 'SELESAI'; }); return C.rekapXlsx(L, 'arsip'); }
     if (k === 'filter') L = L.filter(function (p) { return C.matchPaket(p, C.filters); });
-    C.rekapXlsx(L, k === 'filter' ? 'tersaring' : '');
+    C.rekapXlsx(L, tersaring ? 'tersaring' : '');
   };
 })();

@@ -21,7 +21,7 @@
       V.chips(f, [['perlu', 'Perlu tindakan'], ['umum', 'Menunggu Umum'], ['semua', 'Semua']], 'tugas') + body;
   };
   V.tindak = function () {
-    var list = C.tindak(C.flatItems({ periode: 'all', akun: 'all', tim: 'all', pj: 'all', status: 'all' })), S = C.SET;
+    var list = C.tindak(C.flatItems({})), S = C.SET;
     var body = list.length ? '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>Dokumen</th><th>Paket</th><th data-filter="PJ">PJ</th><th>Status</th><th class="num">Umur</th></tr></thead><tbody>' + list.map(function (x) {
       return '<tr class="click" data-href="#/paket/' + x.p.id + '?item=' + x.it.id + '"><td data-l="Dokumen"><b>' + E(C.short(x.it.nama)) + '</b></td><td data-l="Paket"><span class="mono">' + E(x.p.kode) + '</span><div class="xs muted">' + E(C.timShort(C.timById(x.p.tim).nama)) + '</div></td>' +
         '<td data-l="PJ">' + E(C.nama(x.it.pj)) + '</td><td data-l="Status" data-sort="' + C.STATUS_URUT[x.it.status] + '">' + C.badge(x.it.status) + '</td><td data-l="Umur" class="num ' + (x.umur >= 14 ? 'bad-t' : '') + '">' + x.umur + ' hr</td></tr>';

@@ -22,12 +22,12 @@
     return c * dir;
   }
   V.checklist = function (p) {
-    var D = C.state.detail, sel = D.item, sk = GET[D.csort] ? D.csort : 'urut', dir = D.cdir === 'desc' ? -1 : 1, fpj = D.fpj || 'all', cnt = {};
+    var D = C.state.detail, sel = D.item, sk = GET[D.csort] ? D.csort : 'urut', dir = D.cdir === 'desc' ? -1 : 1, cnt = {};
     var vis = C.visibleItems(p), semua = vis.length === p.items.length;
     vis.forEach(function (it) { cnt[it.pj] = (cnt[it.pj] || 0) + 1; });
-    if (fpj !== 'all' && !cnt[fpj]) fpj = D.fpj = 'all';
+    var fpj = D.fpj = (D.fpj || []).filter(function (u) { return cnt[u]; });
     var pjs = Object.keys(cnt).sort(function (a, b) { return COLL ? COLL.compare(C.nama(a), C.nama(b)) : 0; });
-    var list = vis.filter(function (it) { return fpj === 'all' || it.pj === fpj; }).sort(function (a, b) { return cmp(GET[sk](a), GET[sk](b), dir) || a.urut - b.urut; });
+    var list = vis.filter(function (it) { return C.cocok(fpj, it.pj); }).sort(function (a, b) { return cmp(GET[sk](a), GET[sk](b), dir) || a.urut - b.urut; });
     var rows = list.map(function (it) {
       var cls = 'cl-row' + (C.lastChanged === it.id ? ' flash' : '');
       return '<div class="' + cls + '" role="button" tabindex="0" data-action="item" data-p="' + p.id + '" data-i="' + it.id + '" aria-current="' + (sel === it.id) + '"><div class="c-no">' + it.urut + '</div>' +
@@ -35,10 +35,10 @@
         '<div class="c-st">' + C.badge(it.status, C.lastStamp === it.id ? 'stamp' : '') + (C.tenggatTag ? '<div style="margin-top:2px">' + C.tenggatTag(p, it) + '</div>' : '') + (it.status === 'MV' && it.jenisPengajuan === 'TIDAK_BERLAKU' ? '<div class="xs muted" style="margin-top:2px">pengajuan tidak berlaku</div>' : '') + '</div>' +
         '<div class="c-dt">' + C.datesCell(it) + '</div><div class="c-bk">' + C.cekGroup(p, it) + '</div><div class="c-go">' + C.ic('chev-r', 'sm') + '</div></div>';
     }).join('');
-    var bar = '<div class="cl-bar"><div class="field"><label class="lbl" for="cl-pj">PJ</label><select class="sel" id="cl-pj" data-change="cl-pj"><option value="all">Semua PJ (' + vis.length + ' item)</option>' +
-      pjs.map(function (u) { return '<option value="' + u + '"' + (u === fpj ? ' selected' : '') + '>' + E(C.nama(u)) + ' (' + cnt[u] + ')</option>'; }).join('') + '</select></div>' +
-      '<span class="muted sm cl-n" role="status" aria-live="polite">' + (fpj === 'all' ? vis.length + ' item' + (semua ? '' : ' milik Anda (dari ' + p.items.length + ')') : list.length + ' dari ' + vis.length + ' item') + '</span>' +
-      (fpj === 'all' ? '' : '<button type="button" class="btn sm" data-action="cl-reset">Setel ulang</button>') +
+    var pjOpts = pjs.map(function (u) { return [u, C.nama(u) + ' (' + cnt[u] + ')', C.nama(u)]; });
+    var bar = '<div class="cl-bar">' + V.multiField('cl-pj', 'PJ', fpj, pjOpts, 'Semua PJ (' + vis.length + ' item)', 'data-change="cl-pj"') +
+      '<span class="muted sm cl-n" role="status" aria-live="polite">' + (!fpj.length ? vis.length + ' item' + (semua ? '' : ' milik Anda (dari ' + p.items.length + ')') : list.length + ' dari ' + vis.length + ' item') + '</span>' +
+      (fpj.length ? '<button type="button" class="btn sm" data-action="cl-reset">Setel ulang</button>' : '') +
       '<div class="sortbar"><label class="lbl" for="cl-sort">Urutkan</label><select class="sel" id="cl-sort" data-change="cl-sort-sel">' + KOLOM.map(function (k) {
         return '<option value="' + k[0] + '"' + (sk === k[0] ? ' selected' : '') + '>' + k[1] + '</option>';
       }).join('') + '</select><button type="button" class="btn sm icon" data-action="cl-dir" aria-label="Balik arah urutan" title="Balik arah urutan">' + (dir === 1 ? '↑' : '↓') + '</button></div></div>';

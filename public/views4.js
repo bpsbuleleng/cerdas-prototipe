@@ -23,9 +23,9 @@
     var s = C.state.paket, f = C.filters, q = (s.q || '').toLowerCase();
     var list = C.visiblePaket().filter(function (p) {
       if (!C.matchPaket(p, f)) return false;
-      if (s.status !== 'all' && p.status !== s.status) return false;
-      if (f.pj !== 'all' && !p.items.some(function (it) { return it.pj === f.pj; })) return false;
-      if (f.status !== 'all' && !p.items.some(function (it) { return it.status === f.status; })) return false;
+      if (!C.cocok(s.status, p.status)) return false;
+      if (f.pj.length && !p.items.some(function (it) { return C.cocok(f.pj, it.pj); })) return false;
+      if (f.status.length && !p.items.some(function (it) { return C.cocok(f.status, it.status); })) return false;
       if (q) {
         var hay = (p.kode + ' ' + p.keg + ' ' + p.akun + ' ' + C.tplById(p.tplId).akun + ' ' + C.nama(p.pjUtama)).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
@@ -67,13 +67,11 @@
   };
   V.paketList = function () {
     var s = C.state.paket;
-    var chips = [['all', 'Semua'], ['BERJALAN', 'Berjalan'], ['SELESAI', 'Selesai'], ['DIBATALKAN', 'Dibatalkan']].map(function (c) {
-      return '<button class="btn sm' + (s.status === c[0] ? ' primary' : '') + '" data-action="pstatus" data-val="' + c[0] + '" aria-pressed="' + (s.status === c[0]) + '">' + c[1] + '</button>';
-    }).join('');
+    var chips = V.chips(s.status, [['semua', 'Semua'], ['BERJALAN', 'Berjalan'], ['SELESAI', 'Selesai'], ['DIBATALKAN', 'Dibatalkan']], 'pstatus').replace('margin-bottom:12px', 'margin:0');
     var act = (C.can('buat_paket') ? '<a class="btn primary" href="#/paket/baru">' + C.ic('plus', 'sm') + 'Buat paket</a>' : '') +
       '<button class="btn" data-action="rekap-xlsx" data-k="paket">' + C.ic('download', 'sm') + 'Rekap Excel</button>';
     return '<div class="page-h"><div><h2>Paket SPJ</h2><p class="sub">Satu paket mewakili satu transaksi pada satu akun. Urutan bawaan: kode SPJ.</p></div><div class="row wrap">' + act + '</div></div>' +
-      V.filterBar() + '<div class="row wrap between" style="margin-bottom:12px"><div class="row wrap">' + chips + '</div>' +
+      V.filterBar() + '<div class="row wrap between" style="margin-bottom:12px">' + chips +
       '<div class="field" style="margin:0;min-width:240px"><label class="sr-only" for="pq">Cari paket</label><input class="inp" id="pq" type="search" placeholder="Cari kode, kegiatan, akun, atau PJ" value="' + E(s.q) + '" data-input="pq"></div></div>' +
       '<div id="paket-table">' + V.paketTable() + '</div>';
   };
