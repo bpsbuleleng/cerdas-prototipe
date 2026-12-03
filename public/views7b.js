@@ -5,10 +5,10 @@
   C.exportCSV = function (kind) {
     var rows;
     if (kind === 'paket') {
-      rows = [['Kode paket', 'No. KWT', 'Akun', 'Nama akun', 'Varian', 'Tim', 'PJ utama', 'Tanggal transaksi', 'Status paket', 'Item', 'Terverifikasi', 'Kelengkapan (%)']];
+      rows = [['Kode paket', 'Kode SAKTI', 'Akun', 'Nama akun', 'Varian', 'Tim', 'PJ utama', 'Tanggal transaksi', 'Status paket', 'Item', 'Terverifikasi', 'Kelengkapan (%)']];
       C.visiblePaket().forEach(function (p) {
         var c = C.count(p.items), t = C.tplById(p.tplId);
-        rows.push([p.kode, p.kwt, p.akun, t.akun, t.varian, C.timShort(C.timById(p.tim).nama), C.nama(p.pjUtama), p.tanggal, p.status, c.total, c.TV, c.pct]);
+        rows.push([p.kode, C.kodeLengkap(p), p.akun, t.akun, t.varian, C.timShort(C.timById(p.tim).nama), C.nama(p.pjUtama), p.tanggal, p.status, c.total, c.TV, c.pct]);
       });
     } else if (kind === 'tim') {
       rows = [['Tim', 'Item', 'Terverifikasi', 'Menunggu verifikasi', 'Perlu perbaikan', 'Belum disampaikan', 'Tidak berlaku', 'Kelengkapan (%)']];
@@ -35,8 +35,8 @@
   };
   V.cari = function (q) {
     var s = String(q || '').toLowerCase().trim();
-    if (!s) return '<div class="page-h"><h2>Pencarian</h2></div>' + C.empty('search', 'Ketik kata kunci', 'Cari kode paket, No. KWT, kegiatan, akun, atau nama dokumen.');
-    var pk = C.visiblePaket().filter(function (p) { return (p.kode + ' ' + p.kwt + ' ' + p.keg + ' ' + p.akun + ' ' + C.tplById(p.tplId).akun).toLowerCase().indexOf(s) >= 0; });
+    if (!s) return '<div class="page-h"><h2>Pencarian</h2></div>' + C.empty('search', 'Ketik kata kunci', 'Cari kode paket, kegiatan, akun, atau nama dokumen.');
+    var pk = C.visiblePaket().filter(function (p) { return (p.kode + ' ' + p.keg + ' ' + p.akun + ' ' + C.tplById(p.tplId).akun).toLowerCase().indexOf(s) >= 0; });
     var it = [];
     C.visiblePaket().forEach(function (p) { p.items.forEach(function (i) { if ((i.nama + ' ' + i.nomor).toLowerCase().indexOf(s) >= 0) it.push({ p: p, it: i }); }); });
     var h1 = pk.length ? '<div class="tblwrap"><table class="tbl rt"><thead><tr><th>Kode paket</th><th>Kegiatan</th><th>Akun</th><th>Status</th></tr></thead><tbody>' + pk.slice(0, 20).map(function (p) {

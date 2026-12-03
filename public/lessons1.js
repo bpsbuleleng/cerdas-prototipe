@@ -15,35 +15,30 @@
       S.info('Saring dasbor', 'Saring data menurut periode, akun, tim, PJ, atau status. Angka dan batang kemajuan langsung menyesuaikan.', '.filters'),
       S.nav('Buka Paket SPJ', 'Klik <b>Paket SPJ</b> untuk melihat semua paket.', '#/paket'),
       S.klik('Buka satu paket', 'Klik baris paket mana saja. Satu paket mewakili satu transaksi pada satu akun.', '#paket-table tbody tr.click', { ok: function () { return /^#[/]paket[/]p[0-9]+/.test(location.hash); } }),
-      S.info('Data paket', 'Di sini ada akun, varian template, No. KWT, tim, PJ utama, dan kegiatan. Batang di bawahnya menunjukkan kemajuan kelengkapan.', '.meta'),
+      S.info('Data paket', 'Di sini ada akun, varian template, tim, PJ utama, kegiatan, nilai, <b>kode SAKTI</b> (struktur anggaran level 1-6), dan PDF gabungan. Batang di bawahnya menunjukkan kemajuan kelengkapan.', '.meta'),
       S.klik('Pilih satu item', 'Klik salah satu baris checklist. Setiap baris adalah satu dokumen yang harus lengkap.', '[data-action="item"]', { ok: function () { return !!C.state.detail.item; } }),
-      S.info('Panel item', 'Di panel ini ada status, PJ, <b>TGL DISERAHKAN KE UMUM</b> (diisi PJ), <b>TGL DITERIMA</b> (diisi Subbag Umum), berkas PDF beserta versinya, dan tombol aksi sesuai peran.', '.ipanel'),
+      S.info('Panel item', 'Di panel ini ada status, PJ, tenggat, dan tiga centang: <b>Serah</b> (PJ menyerahkan dokumen fisik), <b>Terima</b> (Subbag Umum menerima), dan <b>Sesuai</b> (Subbag Umum memverifikasi). Tanggalnya tercatat otomatis.', '.ipanel'),
       S.klik('Lihat riwayat paket', 'Klik tab <b>Riwayat paket</b>. Semua perubahan tercatat: siapa, kapan, dan catatannya.', '[data-action="dtab"][data-tab="riwayat"]', { ok: function () { return C.state.detail.tab === 'riwayat'; } }),
       S.info('Selesai', 'Itulah tampilan dasarnya. Berikutnya: pelajaran Alur satu dokumen.')
     ]
   });
+  function ambilCek(el) { var i = el && el.querySelector('input'); if (i) ambil(i); }
+  function cekPanel(k) { return function () { var i = document.querySelector('.ipanel input[data-k="' + k + '"]'); return i ? i.closest('label') : null; }; }
   T.daftar({
-    id: 'alur', judul: 'Alur satu dokumen: dari PJ sampai terverifikasi', peran: 'PJ', menit: 9, kelompok: 'Mulai di sini', mulai: '#/tugas',
-    ringkas: 'PJ menyerahkan dokumen, lalu Subbag Umum menerima dan memverifikasinya. Dua peran, satu cerita.',
-    penutup: 'Itulah alur utama: Belum disampaikan, Menunggu verifikasi, lalu Terverifikasi. Pelajaran lain membahas kasus khusus.',
+    id: 'alur', judul: 'Alur satu dokumen: dari PJ sampai terverifikasi', peran: 'PJ', menit: 6, kelompok: 'Mulai di sini', mulai: '#/tugas',
+    ringkas: 'PJ menyerahkan dokumen fisik dan mencentang Serah, lalu Subbag Umum mencentang Terima dan Sesuai. Dua peran, satu cerita.',
+    penutup: 'Itulah alur utama: Belum disampaikan, Menunggu verifikasi, lalu Terverifikasi. Tidak ada unggah PDF: cukup centang.',
     langkah: [
-      S.info('Ceritanya', 'Anda mulai sebagai <b>PJ</b> (bidang teknis) yang harus menyerahkan satu dokumen ke Subbag Umum. Setelah itu Anda berganti menjadi <b>Subbag Umum</b> untuk menerima dan memverifikasinya.'),
-      S.klik('Mulai dari Tugas Saya', 'Daftar ini berisi dokumen yang menunggu tindakan Anda. Klik <b>Unggah dan serahkan</b> pada baris pertama.', '[data-action="a-unggah"]', { ok: S.dlg, pas: ambil }),
-      S.klik('Pilih berkas', 'Pada aplikasi sebenarnya Anda memilih PDF dari komputer. Di sini klik contoh <b>kuitansi-2-halaman.pdf</b>.', '[data-u="sample"][data-id="s1"]', { ok: ADA('[data-u="next"]') }),
-      S.info('Pemeriksaan otomatis', 'CERDAS memeriksa jenis PDF, ukuran, jumlah halaman, struktur, password, tanda tangan elektronik, konten aktif, dan apakah berkas dapat digabung kelak.', '.dialog .db'),
-      S.klik('Lanjut', 'Klik <b>Lanjut</b>.', '[data-u="next"]', { ok: ADA('input[name="profil"]') }),
-      S.info('Kompresi bersifat opsional', 'Berkas asli selalu disimpan. Pilih <b>Pakai berkas asli</b> bila ukurannya sudah wajar. Kompresi hanya ditawarkan bila hemat dan lulus uji mutu.', '.dialog .db'),
-      S.klik('Lanjut lagi', 'Klik <b>Lanjut</b>.', '[data-u="next"]', { ok: ADA('#u-tg') }),
-      S.info('TGL DISERAHKAN KE UMUM', 'Tanggal penyerahan diisi oleh PJ. Bawaannya hari ini dan tidak boleh tanggal mendatang. Nomor dokumen dan catatan boleh dikosongkan.', '#u-tg'),
-      S.klik('Simpan dan serahkan', 'Klik <b>Simpan dan serahkan</b>.', '[data-u="simpan"]', { ok: function () { var it = S.item(); return S.tanpaDlg() && !!it && it.status === 'MV'; } }),
-      S.info('Status berubah', 'Item kini berstatus <b>Menunggu verifikasi</b> dan masuk ke antrian Subbag Umum. Untuk melihatnya, ganti peran.'),
+      S.info('Ceritanya', 'Anda mulai sebagai <b>PJ</b> (bidang teknis) yang menyerahkan satu dokumen fisik ke Subbag Umum. Setelah itu Anda berganti menjadi <b>Subbag Umum</b> untuk menerima dan memeriksanya.'),
+      S.klik('Centang Serah', 'Daftar ini berisi dokumen yang menunggu tindakan Anda, diurut dari tenggat paling mendesak. Setelah dokumen fisiknya Anda serahkan, centang <b>Serah</b> pada baris pertama.', S.pertama('#page label.cl-chk', function (x) { var i = x.querySelector('input'); return i.getAttribute('data-k') === 'serah' && !i.disabled && !i.checked; }),
+        { pas: ambilCek, ok: function () { var it = S.item(); return !!it && it.status === 'MV'; } }),
+      S.info('Status berubah', 'Item kini berstatus <b>Menunggu verifikasi</b> dan TGL DISERAHKAN KE UMUM tercatat hari ini. Salah centang? Hapus lagi centangnya selama belum diterima Umum. Untuk tanggal mundur, buka item lalu pakai <b>Catat penyerahan</b>.'),
       S.peran('UMUM'),
       S.nav('Buka Antrian Verifikasi', 'Klik <b>Antrian Verifikasi</b>. Dokumen yang paling lama menunggu ada di atas.', '#/antrian'),
       S.info('Saring antrian', 'Gunakan tombol ini untuk melihat dokumen yang belum diterima, sudah diterima, atau berupa pengajuan tidak berlaku.', '[data-action="antrian"]'),
       S.klik('Buka dokumen tadi', 'Dokumen terbaru ada di bagian bawah antrian. Klik namanya untuk membuka panel item.', function () { return document.querySelector('a[href="#/paket/' + T.ctx.p + '?item=' + T.ctx.i + '"]'); }, { ok: function () { return location.hash.indexOf('?item=' + T.ctx.i) > 0; } }),
-      S.klik('Terima dan verifikasi', 'Klik <b>Terima dan verifikasi</b>. Ini dua langkah sekaligus: konfirmasi TGL DITERIMA, lalu verifikasi.', '.ipanel [data-action="a-terima"]', { ok: ADA('#tt-d') }),
-      S.info('TGL DITERIMA', 'Tanggal terima diisi oleh Subbag Umum. Bawaannya hari ini; tidak boleh lebih awal dari tanggal penyerahan dan tidak boleh tanggal mendatang.', '#tt-d'),
-      S.klik('Konfirmasi', 'Klik <b>Terima dan verifikasi</b>.', '[data-dlg="ok"]', { ok: function () { var it = S.item(); return S.tanpaDlg() && !!it && it.status === 'TV'; } }),
+      S.klik('Centang Terima', 'Dokumen fisiknya sudah sampai. Centang <b>Diterima Umum</b>. TGL DITERIMA tercatat hari ini.', cekPanel('terima'), { ok: function () { var it = S.item(); return !!it && !!it.tglTerima; } }),
+      S.klik('Centang Sesuai', 'Setelah isinya diperiksa lengkap dan benar, centang <b>Sesuai</b>.', cekPanel('sesuai'), { ok: function () { var it = S.item(); return !!it && it.status === 'TV'; } }),
       S.info('Terverifikasi', 'Item berstatus <b>Terverifikasi</b>. Riwayat mencatat siapa yang menyerahkan, menerima, dan memverifikasi, beserta waktunya.', '.ipanel')
     ]
   });

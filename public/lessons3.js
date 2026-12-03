@@ -1,48 +1,52 @@
-/* lessons3.js: pelajaran Subbag Umum: antrian verifikasi dan aturan pemisahan tugas */
+/* lessons3.js: pelajaran Subbag Umum: antrian verifikasi (centang Terima dan Sesuai) dan aturan pemisahan tugas */
 (function () {
   var C = window.CERDAS, T = C.tut, S = C.tutS;
   function ambil(el) { T.ctx.p = el.getAttribute('data-p'); T.ctx.i = el.getAttribute('data-i'); }
+  function ambilCek(el) { var i = el && el.querySelector('input'); if (i) ambil(i); }
   var ADA = function (sel) { return function () { return !!document.querySelector(sel); }; };
   var BUKAN = function (b) {
-    var p = C.paket(b.getAttribute('data-p')), it = p && C.item(p, b.getAttribute('data-i')), v = it && C.activeVer(it);
-    return !!it && !(v && v.oleh === C.session.userId) && it.pj !== C.session.userId;
+    var p = C.paket(b.getAttribute('data-p')), it = p && C.item(p, b.getAttribute('data-i'));
+    return !!it && it.serahOleh !== C.session.userId && it.pj !== C.session.userId;
   };
+  function cek(k, tes) {
+    return S.pertama('#page label.cl-chk', function (x) { var i = x.querySelector('input'); return i.getAttribute('data-k') === k && !i.disabled && !i.checked && (!tes || tes(i)); });
+  }
+  function cekCtx(k, root) { return function () { var i = document.querySelector((root || '#page') + ' input[data-k="' + k + '"][data-i="' + T.ctx.i + '"]'); return i ? i.closest('label') : null; }; }
   T.daftar({
-    id: 'antrian', judul: 'Antrian verifikasi: terima, verifikasi, kembalikan', peran: 'UMUM', menit: 7, kelompok: 'Subbag Umum', mulai: '#/antrian',
-    ringkas: 'Menerima dokumen, memverifikasi, dan mengembalikan yang kurang beserta catatannya.',
-    penutup: 'Dokumen yang dikembalikan muncul di Tugas Saya milik PJ dengan catatan Anda.',
+    id: 'antrian', judul: 'Antrian verifikasi: terima, sesuai, kembalikan', peran: 'UMUM', menit: 6, kelompok: 'Subbag Umum', mulai: '#/antrian',
+    ringkas: 'Mencentang Terima saat dokumen fisik sampai, Sesuai setelah diperiksa, dan mengembalikan yang kurang beserta catatannya.',
+    penutup: 'Dokumen yang dikembalikan muncul di Tugas Saya milik PJ dengan catatan Anda dan tenggat perbaikan 24 jam.',
     langkah: [
-      S.info('Antrian verifikasi', 'Di sini Subbag Umum melihat dokumen yang menunggu diterima dan diverifikasi. Kolom <b>Keadaan</b> menunjukkan apakah sudah diterima, dan <b>Umur</b> menghitung hari sejak diserahkan (merah bila terlalu lama).', '.tblwrap'),
-      S.klik('Saring: menunggu diterima', 'Klik <b>Menunggu diterima</b> untuk melihat dokumen yang belum Anda konfirmasi terimanya.', '[data-action="antrian"][data-val="belum"]', { ok: function () { return C.state.antrian === 'belum'; } }),
-      S.klik('Terima dan verifikasi', 'Klik <b>Terima dan verifikasi</b> pada salah satu baris.', S.pertama('[data-action="a-terima"]', BUKAN), { ok: ADA('#tt-d'), pas: ambil }),
-      S.info('Dua langkah dalam satu', '<b>Terima dan verifikasi</b> = konfirmasi TGL DITERIMA lalu verifikasi. Bila Anda baru menerima berkas fisiknya dan belum memeriksa isinya, pakai <b>Terima</b> saja, lalu verifikasi kemudian.', '.dialog .db'),
-      S.klik('Konfirmasi', 'Klik <b>Terima dan verifikasi</b>.', '[data-dlg="ok"]', { ok: function () { var it = S.item(); return S.tanpaDlg() && !!it && it.status === 'TV'; } }),
-      S.klik('Saring: sudah diterima', 'Klik <b>Sudah diterima</b>. Dokumen di sini sudah ada TGL DITERIMA tetapi belum diverifikasi.', '[data-action="antrian"][data-val="sudah"]', { ok: function () { return C.state.antrian === 'sudah'; } }),
+      S.info('Antrian verifikasi', 'Di sini Subbag Umum melihat dokumen yang sudah diserahkan PJ. Kolom <b>Keadaan</b> menunjukkan apakah sudah diterima, dan <b>Umur</b> menghitung hari sejak diserahkan.', '.tblwrap'),
+      S.klik('Saring: menunggu diterima', 'Klik <b>Menunggu diterima</b> untuk melihat dokumen yang fisiknya belum Anda terima.', '[data-action="antrian"][data-val="belum"]', { ok: function () { return C.state.antrian === 'belum'; } }),
+      S.klik('Centang Terima', 'Dokumen fisik sudah di tangan Anda? Centang <b>Terima</b> pada salah satu baris. TGL DITERIMA tercatat hari ini.', cek('terima', BUKAN), { pas: ambilCek, ok: function () { var it = S.item(); return !!it && !!it.tglTerima; } }),
+      S.klik('Saring: sudah diterima', 'Dokumen tadi pindah ke <b>Sudah diterima</b>. Klik tombol itu.', '[data-action="antrian"][data-val="sudah"]', { ok: function () { return C.state.antrian === 'sudah'; } }),
+      S.klik('Centang Sesuai', 'Setelah isinya diperiksa lengkap dan benar, centang <b>Sesuai</b> pada dokumen tadi.', cekCtx('sesuai'), { ok: function () { var it = S.item(); return !!it && it.status === 'TV'; } }),
+      S.klik('Lihat semua', 'Klik <b>Semua</b>.', '[data-action="antrian"][data-val="semua"]', { ok: function () { return C.state.antrian === 'semua'; } }),
       S.klik('Kembalikan untuk perbaikan', 'Bila ada yang kurang, klik <b>Kembalikan</b> pada salah satu baris.', '[data-action="a-kembalikan"]', { ok: ADA('#rs-t'), pas: ambil }),
       S.isi('Tulis catatan', 'Catatan wajib diisi dan langsung terlihat oleh PJ pada item itu.', '#rs-t', 'Tanda tangan bendahara belum ada.'),
       S.klik('Kembalikan', 'Klik <b>Kembalikan</b>.', '[data-dlg="ok"]', { ok: function () { var it = S.item(); return S.tanpaDlg() && !!it && it.status === 'PP'; } }),
-      S.info('Kembali ke PJ', 'Item berstatus <b>Perlu perbaikan</b> dan muncul di Tugas Saya milik PJ lengkap dengan catatan Anda.')
+      S.info('Kembali ke PJ', 'Item berstatus <b>Perlu perbaikan</b> dan muncul di Tugas Saya milik PJ lengkap dengan catatan Anda. Tenggat perbaikannya 24 jam (dapat diatur di Pengaturan Tenggat).')
     ]
   });
   T.daftar({
     id: 'sendiri', judul: 'Aturan: tidak boleh memverifikasi dokumen sendiri', peran: 'UMUM', menit: 3, kelompok: 'Subbag Umum',
-    ringkas: 'Coba memverifikasi dokumen yang Anda unggah sendiri dan lihat bagaimana CERDAS menolaknya.',
+    ringkas: 'Coba mencentang Sesuai pada dokumen yang Anda serahkan sendiri dan lihat bagaimana CERDAS menolaknya.',
     penutup: 'Pemisahan tugas ini menjaga agar satu orang tidak menyerahkan sekaligus memverifikasi dokumen yang sama.',
     siap: function () {
       T.reset('UMUM', '#/beranda');
       var tg = null;
-      C.db.paket.forEach(function (p) { p.items.forEach(function (it) { var v = C.activeVer(it); if (!tg && p.status === 'BERJALAN' && it.status === 'MV' && !it.tglTerima && v && v.oleh === C.session.userId) tg = { p: p, it: it }; }); });
+      C.db.paket.forEach(function (p) { p.items.forEach(function (it) { if (!tg && p.status === 'BERJALAN' && it.status === 'MV' && !it.tglTerima && it.serahOleh === C.session.userId) tg = { p: p, it: it }; }); });
       if (!tg) return;
       T.ctx.p = tg.p.id; T.ctx.i = tg.it.id;
       T.ke('#/paket/' + tg.p.id + '?item=' + tg.it.id);
     },
     langkah: [
-      S.info('Pemisahan tugas', 'Dokumen ini diunggah oleh <b>Anda sendiri</b> saat bertugas sebagai PJ. Aturan CERDAS: pengunggah tidak boleh memverifikasi dokumennya sendiri.', '.ipanel'),
-      S.klik('Coba verifikasi', 'Klik <b>Terima dan verifikasi</b>.', '.ipanel [data-action="a-terima"]', { ok: ADA('#tt-d') }),
-      S.klik('Konfirmasi', 'Klik <b>Terima dan verifikasi</b> pada dialog.', '[data-dlg="ok"]', { ok: function () { var it = S.item(); return S.tanpaDlg() && !!it && !!it.tglTerima; } }),
-      S.info('Hasilnya', 'Dokumen tercatat <b>diterima</b> (TGL DITERIMA terisi) tetapi tetap <b>Menunggu verifikasi</b>. Pemberitahuan di kiri bawah menyebut aturannya.', '.ipanel'),
-      S.klik('Coba verifikasi lagi', 'Klik <b>Verifikasi</b>. Hasilnya tetap ditolak.', '.ipanel [data-action="a-verifikasi"]'),
-      S.info('Solusinya', 'Rekan Subbag Umum yang lain yang memverifikasi. Di aplikasi sebenarnya hanya pegawai Umum selain pengunggah yang dapat melakukannya.')
+      S.info('Pemisahan tugas', 'Dokumen ini diserahkan oleh <b>Anda sendiri</b> saat bertugas sebagai PJ. Aturan CERDAS: penyerah tidak boleh memverifikasi dokumennya sendiri.', '.ipanel'),
+      S.klik('Centang Terima', 'Centang <b>Diterima Umum</b>. Menerima masih boleh.', cekCtx('terima', '.ipanel'), { ok: function () { var it = S.item(); return !!it && !!it.tglTerima; } }),
+      S.klik('Coba centang Sesuai', 'Sekarang centang <b>Sesuai</b>.', cekCtx('sesuai', '.ipanel')),
+      S.info('Ditolak', 'Centangnya batal dan pemberitahuan di kiri bawah menyebut aturannya. Dokumen tetap <b>Menunggu verifikasi</b>.', '.ipanel'),
+      S.info('Solusinya', 'Rekan Subbag Umum yang lain yang mencentang Sesuai. Administrator dapat mematikan aturan ini di Pengaturan bila kantor memutuskan lain.')
     ]
   });
 })();

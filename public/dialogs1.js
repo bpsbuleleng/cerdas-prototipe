@@ -4,7 +4,7 @@
   C.dlgKoreksi = function (p, it) {
     var d = C.dlg({ title: 'Koreksi tanggal serah-terima', body: '<div class="grid2"><div class="field"><label class="lbl" for="kr-s">TGL DISERAHKAN KE UMUM</label><input class="inp" id="kr-s" type="date" value="' + (it.tglSerah || '') + '" max="' + C.todayISO() + '" autofocus></div>' +
       '<div class="field"><label class="lbl" for="kr-t">TGL DITERIMA</label><input class="inp" id="kr-t" type="date" value="' + (it.tglTerima || '') + '" max="' + C.todayISO() + '"></div></div>' +
-      '<div class="field" style="margin:0"><label class="lbl" for="kr-a">Alasan koreksi <span class="opt">(wajib)</span></label><textarea class="txa" id="kr-a" rows="2"></textarea><div class="err" id="kr-e" hidden></div></div>',
+      '<div class="field" style="margin:0"><label class="lbl" for="kr-a">Alasan koreksi <span class="mk-wajib">wajib</span></label><textarea class="txa" id="kr-a" rows="2"></textarea><div class="err" id="kr-e" hidden></div></div>',
       foot: '<button class="btn" data-dlg="close">Batal</button><button class="btn primary" data-dlg="ok">Simpan koreksi</button>' });
     d.el.addEventListener('click', function (e) {
       if (!e.target.closest('[data-dlg="ok"]')) return;
@@ -14,8 +14,8 @@
     });
   };
   C.dlgUbahData = function (p, it) {
-    var d = C.dlg({ title: 'Ubah nomor dokumen dan catatan', body: '<div class="field"><label class="lbl" for="ud-n">Nomor dokumen <span class="opt">(opsional)</span></label><input class="inp" id="ud-n" value="' + E(it.nomor) + '" autofocus></div>' +
-      '<div class="field" style="margin:0"><label class="lbl" for="ud-c">Catatan PJ <span class="opt">(opsional)</span></label><textarea class="txa" id="ud-c" rows="3">' + E(it.catatanPJ) + '</textarea></div>',
+    var d = C.dlg({ title: 'Ubah nomor dokumen dan catatan', body: '<div class="field"><label class="lbl" for="ud-n">Nomor dokumen <span class="mk-opsi">opsional</span></label><input class="inp" id="ud-n" value="' + E(it.nomor) + '" autofocus></div>' +
+      '<div class="field" style="margin:0"><label class="lbl" for="ud-c">Catatan PJ <span class="mk-opsi">opsional</span></label><textarea class="txa" id="ud-c" rows="3">' + E(it.catatanPJ) + '</textarea></div>',
       foot: '<button class="btn" data-dlg="close">Batal</button><button class="btn primary" data-dlg="ok">Simpan</button>' });
     d.el.addEventListener('click', function (e) {
       if (!e.target.closest('[data-dlg="ok"]')) return;

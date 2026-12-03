@@ -21,13 +21,14 @@
     if (name === 'tugas') return r === 'PJ';
     if (name === 'antrian') return r === 'UMUM';
     if (name === 'tindak-lanjut') return r === 'UMUM' || r === 'PIMPINAN';
-    if (name === 'laporan') return r !== 'ADMIN';
+    if (name === 'laporan' || name === 'arsip') return r !== 'ADMIN';
+    if (name === 'pengaturan') return r === 'ADMIN' || r === 'UMUM';
     if (name === 'paket-baru') return C.can('buat_paket');
     if (name === 'template' || name === 'template-detail' || name === 'admin') return r === 'ADMIN';
     return true;
   };
   var TITLES = { beranda: 'Beranda', paket: 'Paket SPJ', 'paket-baru': 'Buat paket', 'paket-detail': 'Detail paket', tugas: 'Tugas Saya', antrian: 'Antrian Verifikasi', 'tindak-lanjut': 'Perlu Tindak Lanjut',
-    laporan: 'Laporan', cari: 'Pencarian', template: 'Template', 'template-detail': 'Template', admin: 'Administrasi', info: 'Informasi Aplikasi', tutorial: 'Tutorial' };
+    laporan: 'Laporan', arsip: 'Arsip per Akun', pengaturan: 'Pengaturan', cari: 'Pencarian', template: 'Template', 'template-detail': 'Template', admin: 'Administrasi', info: 'Informasi Aplikasi', tutorial: 'Tutorial' };
   C.render = function (animate) {
     var app = document.getElementById('app'), banner = document.getElementById('env-banner');
     if (!C.session.auth) { app.innerHTML = V.login(); document.title = 'Masuk | CERDAS (prototipe)'; return; }
@@ -50,9 +51,12 @@
     else if (rt.name === 'antrian') content = V.antrian();
     else if (rt.name === 'tindak-lanjut') { content = V.tindak(); active = 'tindak'; }
     else if (rt.name === 'laporan') content = V.laporan();
+    else if (rt.name === 'arsip') content = V.arsip();
+    else if (rt.name === 'pengaturan') { content = V.pengaturan(); active = 'pengaturan'; }
     else if (rt.name === 'cari') { content = V.cari(rt.query.q); active = ''; }
     else if (rt.name === 'template') { content = V.templateList(); active = 'template'; }
     else if (rt.name === 'template-detail') { content = V.templateDetail(rt.params[0]); active = 'template'; }
+    else if (rt.name === 'admin' && rt.params[0] === 'pengaturan') { content = V.pengaturan(); active = 'pengaturan'; }
     else if (rt.name === 'admin') { content = rt.params[0] === 'pengguna' ? V.pengguna() : V.admin(rt.params[0]); active = rt.params[0] || 'impor'; }
     else if (rt.name === 'info') content = V.info();
     else if (rt.name === 'tutorial') content = V.tutorial();

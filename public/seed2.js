@@ -34,7 +34,7 @@
     var r = C.resolvePJ(p, t.r);
     return {
       id: p.id + '-i' + (idx + 1), urut: idx + 1, nama: t.t, peran: t.r || null, peran2: t.r2 || null,
-      kond: !!t.k, kt: t.kt || '', fisik: !!t.f, lembar: t.l || null, wajibPdf: !t.f, khusus: false,
+      kond: !!t.k, kt: t.kt || '', fisik: !!t.f, lembar: t.l || null, wajibPdf: false, khusus: false, /* dokumen diserahkan fisik dan cukup dicentang */
       status: 'BD', jenisPengajuan: null, pj: r.id, belumDitentukan: r.belum, nomor: '', catatanPJ: '', catatanVerif: '', alasanTB: '',
       tglSerah: null, serahOleh: null, tglTerima: null, terimaOleh: null, diverifOleh: null, diverifPada: null, tglKembali: null,
       versi: [], aktif: null, siklus: 1, rv: 1, riwayat: []

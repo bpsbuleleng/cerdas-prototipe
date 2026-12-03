@@ -47,7 +47,6 @@
   C.itemFlags = function (it) {
     var f = '';
     if (it.kond) f += '<span class="tag warn" title="' + E(it.kt) + '">Bersyarat</span>';
-    if (it.fisik || !it.wajibPdf) f += '<span class="tag">Cukup fisik</span>';
     if (it.lembar) f += '<span class="tag">' + it.lembar + ' lembar</span>';
     if (it.khusus) f += '<span class="tag info">Item khusus</span>';
     if (it.siklus > 1) f += '<span class="tag">Siklus ' + it.siklus + '</span>';

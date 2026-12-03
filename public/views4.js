@@ -27,12 +27,12 @@
       if (f.pj !== 'all' && !p.items.some(function (it) { return it.pj === f.pj; })) return false;
       if (f.status !== 'all' && !p.items.some(function (it) { return it.status === f.status; })) return false;
       if (q) {
-        var hay = (p.kode + ' ' + p.kwt + ' ' + p.keg + ' ' + p.akun + ' ' + C.tplById(p.tplId).akun + ' ' + C.nama(p.pjUtama)).toLowerCase();
+        var hay = (p.kode + ' ' + p.keg + ' ' + p.akun + ' ' + C.tplById(p.tplId).akun + ' ' + C.nama(p.pjUtama)).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
     });
-    var get = GET[s.sort] || GET.tanggal, dir = s.dir === 'asc' ? 1 : -1;
+    var get = GET[s.sort] || GET.kode, dir = s.dir === 'asc' ? 1 : -1;
     list.sort(function (a, b) { return cmp(get(a), get(b)) * dir || cmp(a.kode, b.kode); });
     return list;
   };
@@ -53,28 +53,28 @@
     if (!list.length) return C.empty('search', 'Tidak ada paket yang cocok', 'Ubah kata kunci atau filter.');
     var rows = list.slice((s.page - 1) * PER_PAGE, s.page * PER_PAGE).map(function (p) {
       var c = C.count(p.items), tpl = C.tplById(p.tplId);
-      return '<tr class="click" data-href="#/paket/' + p.id + '"><td data-l="Pilih"><input type="checkbox" data-change="sel" data-id="' + p.id + '"' + (s.sel[p.id] ? ' checked' : '') + ' aria-label="Pilih ' + E(p.kode) + '"></td>' +
-        '<td data-l="Kode paket"><span class="mono">' + E(p.kode) + '</span><div class="xs muted">' + (p.kwt ? E(p.kwt) : 'tanpa No. KWT') + '</div></td>' +
+      return '<tr class="click" data-href="#/paket/' + p.id + '">' +
+        '<td data-l="Kode paket"><span class="mono">' + E(p.kode) + '</span>' + (p.arsip ? '<div class="xs muted">diarsipkan</div>' : '') + '</td>' +
         '<td data-l="Akun"><b class="mono">' + p.akun + '</b> ' + E(tpl.akun) + '<div class="xs muted">' + E(tpl.varian) + '</div></td><td data-l="Kegiatan">' + E(p.keg) + '</td>' +
         '<td data-l="Tim">' + E(C.timShort(C.timById(p.tim).nama)) + '</td><td data-l="PJ utama">' + E(C.nama(p.pjUtama)) + '</td>' +
         '<td data-l="Progres" style="min-width:150px">' + C.segBar(c) + '<div class="xs muted" style="margin-top:2px">' + c.TV + '/' + c.berlaku + ' &middot; ' + c.pct + '%</div></td>' +
         '<td data-l="Tanggal" class="nowrap">' + C.fmtDate(p.tanggal) + '</td><td data-l="Status">' + C.statusPaket(p) + '</td></tr>';
     }).join('');
-    return sortbar() + '<div class="tblwrap"><table class="tbl rt" data-sort-mode="data"><thead><tr><th style="width:32px"><span class="sr-only">Pilih</span></th>' + KOLOM.map(function (k) { return th(k[1], k[0]); }).join('') +
+    return sortbar() + '<div class="tblwrap"><table class="tbl rt" data-sort-mode="data"><thead><tr>' + KOLOM.map(function (k) { return th(k[1], k[0]); }).join('') +
       '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<div class="pg"><span>' + list.length + ' paket &middot; halaman ' + s.page + ' dari ' + pages + '</span><button class="btn sm" data-action="pg" data-dir="-1"' + (s.page <= 1 ? ' disabled' : '') + '>Sebelumnya</button>' +
       '<button class="btn sm" data-action="pg" data-dir="1"' + (s.page >= pages ? ' disabled' : '') + '>Berikutnya</button></div>';
   };
   V.paketList = function () {
-    var s = C.state.paket, nSel = Object.keys(s.sel).filter(function (k) { return s.sel[k]; }).length;
+    var s = C.state.paket;
     var chips = [['all', 'Semua'], ['BERJALAN', 'Berjalan'], ['SELESAI', 'Selesai'], ['DIBATALKAN', 'Dibatalkan']].map(function (c) {
       return '<button class="btn sm' + (s.status === c[0] ? ' primary' : '') + '" data-action="pstatus" data-val="' + c[0] + '" aria-pressed="' + (s.status === c[0]) + '">' + c[1] + '</button>';
     }).join('');
     var act = (C.can('buat_paket') ? '<a class="btn primary" href="#/paket/baru">' + C.ic('plus', 'sm') + 'Buat paket</a>' : '') +
-      '<button class="btn" data-action="gabung-pilih"' + (nSel ? '' : ' disabled') + '>' + C.ic('files', 'sm') + 'Gabung PDF' + (nSel ? ' (' + nSel + ')' : '') + '</button>';
-    return '<div class="page-h"><div><h2>Paket SPJ</h2><p class="sub">Satu paket mewakili satu transaksi pada satu akun.</p></div><div class="row wrap">' + act + '</div></div>' +
+      '<button class="btn" data-action="rekap-xlsx" data-k="paket">' + C.ic('download', 'sm') + 'Rekap Excel</button>';
+    return '<div class="page-h"><div><h2>Paket SPJ</h2><p class="sub">Satu paket mewakili satu transaksi pada satu akun. Urutan bawaan: kode SPJ.</p></div><div class="row wrap">' + act + '</div></div>' +
       V.filterBar() + '<div class="row wrap between" style="margin-bottom:12px"><div class="row wrap">' + chips + '</div>' +
-      '<div class="field" style="margin:0;min-width:240px"><label class="sr-only" for="pq">Cari paket</label><input class="inp" id="pq" type="search" placeholder="Cari kode, No. KWT, kegiatan, atau akun" value="' + E(s.q) + '" data-input="pq"></div></div>' +
+      '<div class="field" style="margin:0;min-width:240px"><label class="sr-only" for="pq">Cari paket</label><input class="inp" id="pq" type="search" placeholder="Cari kode, kegiatan, akun, atau PJ" value="' + E(s.q) + '" data-input="pq"></div></div>' +
       '<div id="paket-table">' + V.paketTable() + '</div>';
   };
 })();

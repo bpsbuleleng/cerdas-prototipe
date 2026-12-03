@@ -23,6 +23,7 @@
     C.visiblePaket().forEach(function (p) {
       if (!C.matchPaket(p, f)) return;
       p.items.forEach(function (it) {
+        if (!C.itemVisible(p, it)) return;
         if (f.pj !== 'all' && it.pj !== f.pj) return;
         if (f.status !== 'all' && it.status !== f.status) return;
         out.push({ p: p, it: it });

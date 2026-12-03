@@ -27,7 +27,7 @@
   };
   C.reasonDialog = function (o) {
     var d = C.dlg({ title: o.title, body: (o.intro ? '<p class="muted" style="margin-bottom:12px">' + o.intro + '</p>' : '') + '<div class="field" style="margin:0"><label class="lbl" for="rs-t">' + E(o.label) +
-      (o.req === false ? ' <span class="opt">(opsional)</span>' : ' <span class="opt">(wajib)</span>') + '</label><textarea class="txa" id="rs-t" rows="3" autofocus placeholder="' + E(o.ph || '') + '"></textarea><div class="err" id="rs-e" hidden></div></div>',
+      (o.req === false ? ' <span class="mk-opsi">opsional</span>' : ' <span class="mk-wajib">wajib</span>') + '</label><textarea class="txa" id="rs-t" rows="3" autofocus placeholder="' + E(o.ph || '') + '"></textarea><div class="err" id="rs-e" hidden></div></div>',
       foot: '<button class="btn" data-dlg="close">Batal</button><button class="btn ' + (o.cls || 'primary') + '" data-dlg="ok">' + E(o.confirm) + '</button>' });
     d.el.addEventListener('click', function (e) {
       if (!e.target.closest('[data-dlg="ok"]')) return;
@@ -52,7 +52,7 @@
   C.dlgGantiPJ = function (p, it) {
     var d = C.dlg({ title: 'Ganti PJ item', body: '<p class="muted" style="margin-bottom:12px"><b>' + E(C.short(it.nama)) + '</b><br>PJ sekarang: ' + E(C.nama(it.pj)) + '</p>' +
       '<div class="field"><label class="lbl" for="gp-u">PJ baru</label><select class="sel" id="gp-u" autofocus><option value="">Pilih PJ</option>' + C.userOptions('', function (u) { return u.id !== it.pj; }) + '</select></div>' +
-      '<div class="field" style="margin:0"><label class="lbl" for="gp-a">Alasan <span class="opt">(opsional)</span></label><input class="inp" id="gp-a"><div class="err" id="gp-e" hidden></div></div>',
+      '<div class="field" style="margin:0"><label class="lbl" for="gp-a">Alasan <span class="mk-opsi">opsional</span></label><input class="inp" id="gp-a"><div class="err" id="gp-e" hidden></div></div>',
       foot: '<button class="btn" data-dlg="close">Batal</button><button class="btn primary" data-dlg="ok">Ganti PJ</button>' });
     d.el.addEventListener('click', function (e) {
       if (!e.target.closest('[data-dlg="ok"]')) return;

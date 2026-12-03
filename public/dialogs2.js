@@ -38,8 +38,8 @@
     var m = u.m, tgt = m ? '<div class="note info" style="margin-bottom:16px"><b class="mono">' + E(m.name) + '</b> &middot; ' + C.fmtSize(u.profil === 'tidak' ? m.size : C.compressModel(m, u.profil).opt) + (u.profil !== 'tidak' ? ' (hasil kompresi ' + E(u.profil) + ', asli ' + C.fmtSize(m.size) + ' tetap disimpan)' : '') + '</div>'
       : '<div class="note info" style="margin-bottom:16px">Item ini cukup fisik. Serahkan dokumen fisik ke Subbag Umum. Tidak ada berkas PDF yang diunggah.</div>';
     var langsung = C.role() === 'UMUM' ? '<label class="chk" style="margin-top:8px"><input type="checkbox" id="u-lg"><span>Diterima langsung hari ini (dicatat atas nama ' + E(C.nama(it.pj)) + ')</span></label>' : '';
-    return tgt + '<div class="grid2"><div class="field"><label class="lbl" for="u-no">Nomor dokumen <span class="opt">(opsional)</span></label><input class="inp" id="u-no" value="' + E(it.nomor) + '"></div>' +
+    return tgt + '<div class="grid2"><div class="field"><label class="lbl" for="u-no">Nomor dokumen <span class="mk-opsi">opsional</span></label><input class="inp" id="u-no" value="' + E(it.nomor) + '"></div>' +
       '<div class="field"><label class="lbl" for="u-tg">TGL DISERAHKAN KE UMUM</label><input class="inp" id="u-tg" type="date" value="' + C.todayISO() + '" max="' + C.todayISO() + '"><div class="hint">Bawaan hari ini. Tidak boleh tanggal mendatang.</div></div></div>' +
-      '<div class="field" style="margin:0"><label class="lbl" for="u-ct">Catatan <span class="opt">(opsional)</span></label><textarea class="txa" id="u-ct" rows="2">' + E(it.catatanPJ) + '</textarea></div>' + langsung + '<div class="err" id="u-er" hidden></div>';
+      '<div class="field" style="margin:0"><label class="lbl" for="u-ct">Catatan <span class="mk-opsi">opsional</span></label><textarea class="txa" id="u-ct" rows="2">' + E(it.catatanPJ) + '</textarea></div>' + langsung + '<div class="err" id="u-er" hidden></div>';
   };
 })();

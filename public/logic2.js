@@ -18,6 +18,7 @@
     var tgl = o.tglSerah || C.todayISO();
     if (tgl > C.todayISO()) return fail('TGL DISERAHKAN tidak boleh tanggal mendatang.');
     if (it.wajibPdf && !o.meta) return fail('Item ini wajib PDF. Pilih berkas lebih dulu.');
+    it.sebelum = { status: it.status, tglSerah: it.tglSerah, serahOleh: it.serahOleh, tglKembali: it.tglKembali, siklus: it.siklus }; /* untuk batal centang */
     if (it.status === 'PP') it.siklus += 1;
     if (o.meta) {
       var m = o.meta, n = it.versi.length ? it.versi[it.versi.length - 1].n + 1 : 1;
@@ -33,7 +34,7 @@
     if (o.catatan != null) it.catatanPJ = o.catatan;
     push(it, 'SERAHKAN', { data: { tgl: tgl } });
     if (o.langsung && C.role() === 'UMUM') { it.tglTerima = tgl; it.terimaOleh = me(); push(it, 'TERIMA', { catatan: 'Diterima langsung', data: { tgl: tgl } }); }
-    return ok('Dokumen diserahkan. Status: Menunggu verifikasi.');
+    return ok(o.langsung ? 'Penyerahan dan penerimaan dicatat.' : 'Penyerahan dicatat. Status: Menunggu verifikasi.');
   };
   A.terima = function (p, it, tgl, verif) {
     if (!C.can('terima', p, it)) return fail('Item ini tidak dapat diterima pada keadaan sekarang.');
@@ -49,7 +50,7 @@
   A.verifikasi = function (p, it) {
     if (!C.can('verifikasi', p, it)) return fail('Verifikasi hanya untuk item yang sudah diterima dan menunggu verifikasi.');
     var v = C.activeVer(it);
-    if (C.SET.larangSendiri && (it.serahOleh === me() || (v && v.oleh === me()))) return fail('Pengunggah tidak boleh memverifikasi dokumennya sendiri. Minta pegawai Umum lain.');
+    if (C.SET.larangSendiri && (it.serahOleh === me() || (v && v.oleh === me()))) return fail('Penyerah dokumen tidak boleh memverifikasi dokumennya sendiri. Minta pegawai Umum lain.');
     it.status = 'TV'; it.diverifOleh = me(); it.diverifPada = Date.now();
     push(it, 'VERIFIKASI', {}); C.lastStamp = it.id;
     return ok('Item terverifikasi.');

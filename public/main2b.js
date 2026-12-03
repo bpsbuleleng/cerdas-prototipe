@@ -41,7 +41,7 @@
   };
   var I = C.I = { pq: function (t) { var s = C.state.paket; s.q = t.value; s.page = 1; C.refreshTable(); } };
   document.addEventListener('click', function (e) {
-    if (!e.target.closest || e.target.closest('.overlay')) return;
+    if (!e.target.closest || e.target.closest('.overlay') || e.target.closest('.cl-chk')) return; /* kotak centang di baris checklist tidak membuka panel */
     var el = e.target.closest('[data-action]');
     if (el && !el.disabled) {
       var name = at(el, 'data-action'), f = A[name];

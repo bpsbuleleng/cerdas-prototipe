@@ -11,7 +11,7 @@
     for (var i = 0; i < 7; i++) lines += '<div class="ln" style="width:' + w[(i + page * 2) % w.length] + '%"></div>';
     var head = '';
     if (page === 1) {
-      head = '<div class="h">' + E(C.short(it.nama).toUpperCase().slice(0, 26)) + '</div><div>No. ' + E(p.kwt || p.kode) + ' &middot; ' + E(C.fmtDate(p.tanggal)) + '</div>' + lines +
+      head = '<div class="h">' + E(C.short(it.nama).toUpperCase().slice(0, 26)) + '</div><div>No. ' + E(p.kode) + ' &middot; ' + E(C.fmtDate(p.tanggal)) + '</div>' + lines +
         '<div class="big">' + E(C.rupiah(p.nilai || 2450000)) + '</div><div>Terbilang: nilai sesuai rincian (data fiktif)</div>' + lines.slice(0, 120) +
         '<div class="stp">SATKER<br>FIKTIF</div><div class="sig">' + SIG + '</div>';
     } else {

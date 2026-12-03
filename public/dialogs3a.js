@@ -41,7 +41,7 @@
     var rows = p.items.map(function (it) {
       return '<tr><td style="width:36px">' + it.urut + '</td><td>' + E(it.nama) + '</td><td style="width:130px">' + E(it.peran ? C.PERAN[it.peran] : 'PJ utama') + '</td><td style="width:70px;text-align:center">' + (it.status === 'TV' ? '&#10003;' : it.status === 'TB' ? 'N/A' : '&#9744;') + '</td></tr>';
     }).join('');
-    var d = C.dlg({ title: 'Lembar checklist untuk dicetak', cls: 'wide', body: '<div class="sheet"><table class="sh-meta"><tr><td>No. KWT</td><td>: ' + E(p.kwt || '') + '</td></tr><tr><td>Akun</td><td>: ' + p.akun + ' - ' + E(tpl.akun) +
+    var d = C.dlg({ title: 'Lembar checklist untuk dicetak', cls: 'wide', body: '<div class="sheet"><table class="sh-meta"><tr><td>Kode SAKTI</td><td>: ' + E(C.kodeLengkap ? C.kodeLengkap(p) : p.akun) + '</td></tr><tr><td>Kegiatan</td><td>: ' + E(p.keg || '') + '</td></tr><tr><td>Akun</td><td>: ' + p.akun + ' - ' + E(tpl.akun) +
       '</td></tr><tr><td>Uraian Akun</td><td>: ' + E(tpl.nama) + '</td></tr><tr><td>Kode paket</td><td>: ' + E(p.kode) + '</td></tr></table><table class="sh-tbl"><thead><tr><th>NO.</th><th>KELENGKAPAN</th><th>PJ</th><th>CEKLIST</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="hint no-print" style="margin-top:12px">Format meniru lembar ceklis pada xlsx agar dapat ditempel pada berkas fisik. Status terverifikasi tercetak sebagai centang.</p>',
       foot: '<button class="btn" data-dlg="close">Tutup</button><button class="btn primary" data-pr="1">' + C.ic('printer', 'sm') + 'Cetak</button>' });

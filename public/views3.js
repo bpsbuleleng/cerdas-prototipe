@@ -6,8 +6,8 @@
     var tin = C.tindak(list), top = tin.slice(0, 6);
     var tinHTML = top.length ? top.map(function (x) {
       return '<a class="trow" href="#/paket/' + x.p.id + '?item=' + x.it.id + '"><div class="grow"><div class="ellipsis"><b>' + E(C.short(x.it.nama)) + '</b></div><div class="xs muted ellipsis">' + E(x.p.kode) + ' &middot; ' + E(C.nama(x.it.pj)) +
-        '</div></div>' + C.badge(x.it.status) + '<span class="nowrap ' + (x.umur >= 14 ? 'bad-t' : '') + '">' + x.umur + ' hr</span></a>';
-    }).join('') : C.empty('check', 'Tidak ada yang tertahan', 'Semua item masih dalam batas umur.');
+        '</div></div>' + C.badge(x.it.status) + '<span class="nowrap bad-t xs">' + E(x.label) + '</span></a>';
+    }).join('') : C.empty('check', 'Tidak ada yang tertahan', 'Semua item masih dalam tenggat.');
     var byTim = {};
     list.forEach(function (x) { (byTim[x.p.tim] = byTim[x.p.tim] || []).push(x); });
     var lp = Object.keys(byTim).map(function (k) { return { n: C.timShort(C.timById(k).nama), l: C.lamaProses(byTim[k]), c: byTim[k].length }; })

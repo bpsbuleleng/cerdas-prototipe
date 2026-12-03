@@ -16,7 +16,7 @@
     return '<p class="muted" style="margin-bottom:12px">' + tpl.items.length + ' item disalin dari template. Item bersyarat dapat ditandai tidak berlaku dengan alasan' +
       (C.role() === 'UMUM' ? ' (langsung berlaku karena Anda Subbag Umum).' : '; Subbag Umum yang memutuskan.') + '</p>' +
       '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>No</th><th>Dokumen</th><th data-filter="PJ">PJ item</th><th class="nosort">Tidak berlaku</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="field" style="margin-top:16px"><label class="lbl" for="w-extra">Tambah item khusus paket <span class="opt">(tidak ada di template)</span></label><div class="row"><input class="inp" id="w-extra" placeholder="mis. Surat keterangan pengganti" value="' + E(w.extraDraft || '') + '" data-input="wiz-extra">' +
+      '<div class="field" style="margin-top:16px"><label class="lbl" for="w-extra">Tambah item khusus paket <span class="mk-opsi">opsional, tidak ada di template</span></label><div class="row"><input class="inp" id="w-extra" placeholder="mis. Surat keterangan pengganti" value="' + E(w.extraDraft || '') + '" data-input="wiz-extra">' +
       '<button class="btn" data-action="wiz-addextra">' + C.ic('plus', 'sm') + 'Tambah</button></div>' + (ex ? '<ul style="margin:8px 0 0;padding-left:16px">' + ex + '</ul>' : '') + '</div>' +
       '<div class="row between wrap" style="margin-top:16px"><span class="muted sm">' + nTb + ' item ditandai tidak berlaku &middot; ' + w.extra.length + ' item khusus</span><div class="row"><button class="btn" data-action="wiz-prev">Kembali</button>' +
       '<button class="btn primary" data-action="wiz-create">' + C.ic('tick', 'sm') + 'Buat paket</button></div></div>';

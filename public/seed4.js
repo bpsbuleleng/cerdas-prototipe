@@ -63,7 +63,7 @@
     C.SEEDS.forEach(function (sd) {
       var n = C.paketNo(), tpl = C.tplById(sd.tpl);
       var p = {
-        id: 'p' + n, kode: 'SPJ-' + C.YEAR + '-' + ('0000' + n).slice(-5), kwt: 'KWT-' + ('0000' + n).slice(-4), akun: tpl.kode, tplId: tpl.id,
+        id: 'p' + n, kode: 'SPJ-' + C.YEAR + '-' + ('0000' + n).slice(-5), akun: tpl.kode, tplId: tpl.id,
         tim: sd.tim + 1, pjUtama: sd.pj, tanggal: C.agoISO(sd.ago), keg: sd.keg, uraian: '', nilai: sd.nilai, status: 'BERJALAN',
         dibuat: C.tsAgo(sd.ago, rnd), dibuatOleh: sd.pj, items: [], alasanBatal: '', selesaiPada: null
       };
@@ -89,7 +89,7 @@
       }
     });
     /* Menjamin bahan latihan akun demo tidak bergantung pada hasil acak (nama-nama pegawai menggeser urutan acaknya):
-       (1) Subbag Umum: satu dokumen yang diunggah sendiri, menunggu verifikasi, dan belum diterima (pelajaran "Aturan: tidak
+       (1) Subbag Umum: satu dokumen yang diserahkan sendiri, menunggu verifikasi, dan belum diterima (pelajaran "Aturan: tidak
            boleh memverifikasi dokumen sendiri" dan tugas Umum-5);
        (2) PJ: satu item bersyarat yang belum disampaikan (tugas PJ-5, mengajukan "tidak berlaku").
        Dipilih item milik akun itu sendiri; bila tidak ada, item pada paket berjalan di tim-nya, dan PJ-nya dialihkan. */
@@ -99,11 +99,10 @@
       C.db.paket.forEach(function (p) {
         if (p.status !== 'BERJALAN') return;
         p.items.forEach(function (it) {
-          var v = C.activeVer(it);
-          if (it.status === 'MV' && !it.tglTerima && v && v.oleh === um) ada = true;
+          if (it.status === 'MV' && !it.tglTerima && it.serahOleh === um) ada = true;
           if (it.status !== 'BD') return;
-          if (it.wajibPdf && !it.kond && !milik && it.pj === um) milik = it;
-          if (it.wajibPdf && !it.kond && !timUm && anggota(p, um)) timUm = it;
+          if (!it.kond && !milik && it.pj === um) milik = it;
+          if (!it.kond && !timUm && anggota(p, um)) timUm = it;
           if (it.kond && it.pj === pj) kond = true;
           if (it.kond && !kondPj && it.pj !== um && anggota(p, pj)) kondPj = it;
         });
@@ -111,10 +110,8 @@
       var a = milik || timUm;
       if (!ada && a) {
         a.pj = um; a.belumDitentukan = false;
-        var ver = C.mkVer(a, 1, um, C.tsAgo(2, r3), r3);
-        a.versi.push(ver); a.aktif = 1; a.status = 'MV'; a.jenisPengajuan = 'DOKUMEN';
+        a.status = 'MV'; a.jenisPengajuan = 'DOKUMEN';
         a.tglSerah = C.agoISO(2); a.serahOleh = um;
-        C.ev(a, 'UNGGAH_VERSI', um, ver.waktu, { catatan: 'Versi 1, ' + C.fmtSize(ver.size) });
         C.ev(a, 'SERAHKAN', um, C.tsAgo(2, r3), { data: { tgl: a.tglSerah } });
       }
       if (!kond && kondPj) { kondPj.pj = pj; kondPj.belumDitentukan = false; }

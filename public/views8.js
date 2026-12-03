@@ -3,25 +3,25 @@
   var C = window.CERDAS, E = C.esc, V = C.V;
   var KELOMPOK = ['Mulai di sini', 'Bidang teknis (PJ)', 'Subbag Umum', 'Pimpinan', 'Administrator'];
   var PERAN = [
-    ['Subbag Umum', 'Membuat paket; menerima dan memverifikasi dokumen; mengembalikan untuk perbaikan; memutuskan tidak berlaku; menggabungkan PDF; mengoreksi data; menyelesaikan atau membatalkan paket.', 'Memverifikasi dokumen yang diunggah sendiri.'],
-    ['Bidang teknis (PJ)', 'Membuat paket untuk timnya; mengunggah dan menyerahkan dokumen (mengisi TGL DISERAHKAN); memperbaiki dokumen yang dikembalikan; mengajukan item tidak berlaku.', 'Memverifikasi dokumen; membuka isi PDF yang bukan miliknya.'],
-    ['Pimpinan', 'Memantau dasbor, dokumen tertahan, dan laporan; melihat isi PDF.', 'Mengubah apa pun (hanya baca).'],
-    ['Administrator', 'Mengelola pengguna, tim, template, impor, pengaturan, dan melihat log audit.', 'Membuka isi PDF; mengubah status dokumen.']
+    ['Subbag Umum', 'Membuat, mengubah, dan menghapus paket; mencentang Terima dan Sesuai; mengembalikan untuk perbaikan; memutuskan tidak berlaku; mengunggah PDF gabungan; mengarsipkan per akun; mengatur tenggat; menyelesaikan atau membatalkan paket.', 'Mencentang Sesuai untuk dokumen yang ia serahkan sendiri.'],
+    ['Bidang teknis (PJ)', 'Membuat paket untuk timnya; menyerahkan dokumen fisik dan mencentang Serah; memperbaiki dokumen yang dikembalikan; mengajukan item tidak berlaku. Hanya melihat paket dan item yang berhubungan dengannya.', 'Mencentang Terima atau Sesuai; melihat paket orang lain.'],
+    ['Pimpinan', 'Memantau dasbor, tenggat, dokumen tertahan, arsip, dan laporan.', 'Mengubah apa pun (hanya baca).'],
+    ['Administrator', 'Mengelola pengguna, tim, struktur anggaran, template, impor, pengaturan, dan melihat log audit.', 'Mengubah status dokumen.']
   ];
   var FAQ = [
-    ['Mengapa tombol Verifikasi tidak muncul?', 'Tombol itu hanya muncul untuk Subbag Umum, pada item yang sudah diserahkan dan belum terverifikasi. Pengunggah juga tidak dapat memverifikasi dokumennya sendiri.'],
-    ['Apa bedanya Terima dan Verifikasi?', 'Terima mencatat TGL DITERIMA saat berkas sampai ke Subbag Umum. Verifikasi menyatakan isinya lengkap dan benar. Tombol Terima dan verifikasi melakukan keduanya sekaligus.'],
-    ['Siapa yang mengisi tanggalnya?', 'TGL DISERAHKAN KE UMUM diisi PJ saat menyerahkan. TGL DITERIMA diisi Subbag Umum saat menerima. Keduanya tercatat per item.'],
-    ['Apa yang terjadi bila PDF saya ditolak?', 'Berkas yang berpassword, bukan PDF, atau melebihi batas ditolak saat unggah dan tidak disimpan. Perbaiki berkasnya lalu unggah ulang.'],
-    ['Apakah berkas asli tetap ada setelah dikompres?', 'Ya. Kompresi opsional dan berkas asli selalu disimpan sebagai arsip.'],
-    ['Apakah perubahan di prototipe tersimpan?', 'Tidak. Data hilang saat halaman dimuat ulang. Setiap pelajaran juga menyetel ulang data demo sebelum dimulai.']
+    ['Apakah PJ perlu mengunggah PDF?', 'Tidak. PJ menyerahkan dokumen fisik langsung ke Subbag Umum lalu mencentang Serah. Subbag Umum memindai, menggabungkan, dan mengunggah satu PDF gabungan per paket.'],
+    ['Apa bedanya Terima dan Sesuai?', 'Terima mencatat TGL DITERIMA saat dokumen fisik sampai ke Subbag Umum. Sesuai menyatakan isinya lengkap dan benar (terverifikasi). Bila ada yang kurang, pakai Kembalikan dengan catatan.'],
+    ['Saya salah centang. Bagaimana membatalkannya?', 'Hapus lagi centangnya. Centang Serah dapat dibatalkan penyerahnya selama belum diterima. Centang Terima dapat dibatalkan Subbag Umum sebelum Sesuai. Membatalkan Sesuai meminta alasan dan item menjadi Perlu perbaikan.'],
+    ['Siapa yang mengisi tanggalnya?', 'Centang mencatat tanggal hari ini. Untuk tanggal mundur, PJ memakai Catat penyerahan dan Subbag Umum memakai Terima di panel item atau Koreksi tanggal.'],
+    ['Apa itu tenggat 24 jam?', 'Dokumen paket baru harus diserahkan paling lambat 24 jam sejak paket dibuat, dan dokumen yang dikembalikan paling lambat 24 jam sejak dikembalikan. Lewat dari itu muncul di lonceng dan Perlu Tindak Lanjut. Subbag Umum dan Administrator dapat mengubah jamnya.'],
+    ['Apakah pekerjaan di prototipe tersimpan?', 'Ya, di browser ini saja, sampai Anda menekan Setel ulang data demo di Informasi Aplikasi. Tutorial memakai data latihan sendiri dan mengembalikan pekerjaan Anda setelah pelajaran ditutup.']
   ];
   V.tutorial = function () {
     var T = C.tut, done = T.selesai(), n = T.urut.length, k = T.urut.filter(function (id) { return done[id]; }).length, pct = n ? Math.round(k * 100 / n) : 0, a = C.ic('arrow', 'sm');
     function fl(x) { return '<div class="fl">' + x.join(a) + '</div>'; }
     var alur = '<div class="tl-flow">' +
-      fl([C.badge('BD'), '<span class="who">PJ unggah dan serahkan</span>', C.badge('MV'), '<span class="who">Subbag Umum terima dan verifikasi</span>', C.badge('TV')]) +
-      fl([C.badge('MV'), '<span class="who">Umum kembalikan dengan catatan</span>', C.badge('PP'), '<span class="who">PJ perbaiki dan serahkan ulang</span>', C.badge('MV')]) +
+      fl([C.badge('BD'), '<span class="who">PJ serahkan fisik, centang Serah</span>', C.badge('MV'), '<span class="who">Umum centang Terima lalu Sesuai</span>', C.badge('TV')]) +
+      fl([C.badge('MV'), '<span class="who">Umum kembalikan dengan catatan</span>', C.badge('PP'), '<span class="who">PJ perbaiki, centang Serah lagi</span>', C.badge('MV')]) +
       fl([C.badge('BD'), '<span class="who">PJ ajukan, Umum setujui</span>', C.badge('TB')]) + '</div>';
     var peran = '<div class="tblwrap"><table class="tbl rt"><thead><tr><th>Peran</th><th>Mengerjakan</th><th>Tidak dapat</th></tr></thead><tbody>' + PERAN.map(function (r) {
       return '<tr><td data-l="Peran"><b>' + E(r[0]) + '</b></td><td data-l="Mengerjakan">' + E(r[1]) + '</td><td data-l="Tidak dapat">' + E(r[2]) + '</td></tr>';

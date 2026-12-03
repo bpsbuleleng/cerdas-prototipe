@@ -4,17 +4,17 @@
   var COLL = (window.Intl && Intl.Collator) ? new Intl.Collator('id', { numeric: true, sensitivity: 'base' }) : null;
   /* urutan status menurut kebutuhan tindakan: yang paling perlu ditangani lebih dulu */
   C.STATUS_URUT = { BD: 0, PP: 1, MV: 2, TV: 3, TB: 4 };
-  var KOLOM = [['urut', 'No'], ['nama', 'Dokumen'], ['pj', 'PJ'], ['status', 'Status'], ['tgl', 'Serah / terima'], ['berkas', 'Berkas']];
+  var KOLOM = [['urut', 'No'], ['nama', 'Dokumen'], ['pj', 'PJ'], ['status', 'Status'], ['tgl', 'Serah / terima'], ['cek', 'Centang']];
   var GET = {
     urut: function (it) { return it.urut; },
     nama: function (it) { return it.nama; },
     pj: function (it) { return C.nama(it.pj); },
     status: function (it) { return C.STATUS_URUT[it.status]; },
     tgl: function (it) { return it.tglTerima || it.tglSerah || ''; },
-    berkas: function (it) { var v = C.activeVer(it); return v ? C.verSize(v) : null; }
+    cek: function (it) { return it.status === 'TV' ? 3 : it.tglTerima ? 2 : it.tglSerah && it.status === 'MV' ? 1 : 0; }
   };
   /* arah pertama saat sebuah kolom dipilih: tanggal dan ukuran dari yang terbesar, lainnya naik */
-  C.clFirstDir = function (k) { return (k === 'tgl' || k === 'berkas') ? 'desc' : 'asc'; };
+  C.clFirstDir = function (k) { return (k === 'tgl' || k === 'cek') ? 'desc' : 'asc'; };
   function cmp(a, b, dir) {
     var ea = a == null || a === '', eb = b == null || b === '';
     if (ea || eb) return ea && eb ? 0 : (ea ? 1 : -1); /* kosong selalu di akhir */
@@ -23,20 +23,21 @@
   }
   V.checklist = function (p) {
     var D = C.state.detail, sel = D.item, sk = GET[D.csort] ? D.csort : 'urut', dir = D.cdir === 'desc' ? -1 : 1, fpj = D.fpj || 'all', cnt = {};
-    p.items.forEach(function (it) { cnt[it.pj] = (cnt[it.pj] || 0) + 1; });
+    var vis = C.visibleItems(p), semua = vis.length === p.items.length;
+    vis.forEach(function (it) { cnt[it.pj] = (cnt[it.pj] || 0) + 1; });
     if (fpj !== 'all' && !cnt[fpj]) fpj = D.fpj = 'all';
     var pjs = Object.keys(cnt).sort(function (a, b) { return COLL ? COLL.compare(C.nama(a), C.nama(b)) : 0; });
-    var list = p.items.filter(function (it) { return fpj === 'all' || it.pj === fpj; }).sort(function (a, b) { return cmp(GET[sk](a), GET[sk](b), dir) || a.urut - b.urut; });
+    var list = vis.filter(function (it) { return fpj === 'all' || it.pj === fpj; }).sort(function (a, b) { return cmp(GET[sk](a), GET[sk](b), dir) || a.urut - b.urut; });
     var rows = list.map(function (it) {
       var cls = 'cl-row' + (C.lastChanged === it.id ? ' flash' : '');
       return '<div class="' + cls + '" role="button" tabindex="0" data-action="item" data-p="' + p.id + '" data-i="' + it.id + '" aria-current="' + (sel === it.id) + '"><div class="c-no">' + it.urut + '</div>' +
         '<div class="c-nm"><div class="nm">' + E(it.nama) + '</div><div class="sb">' + C.peranTag(it) + '<span>' + E(C.nama(it.pj)) + '</span>' + C.itemFlags(it) + '</div></div>' +
-        '<div class="c-st">' + C.badge(it.status, C.lastStamp === it.id ? 'stamp' : '') + (it.status === 'MV' && it.jenisPengajuan === 'TIDAK_BERLAKU' ? '<div class="xs muted" style="margin-top:2px">pengajuan tidak berlaku</div>' : '') + '</div>' +
-        '<div class="c-dt">' + C.datesCell(it) + '</div><div class="c-bk">' + C.fileCell(it) + '</div><div class="c-go">' + C.ic('chev-r', 'sm') + '</div></div>';
+        '<div class="c-st">' + C.badge(it.status, C.lastStamp === it.id ? 'stamp' : '') + (C.tenggatTag ? '<div style="margin-top:2px">' + C.tenggatTag(p, it) + '</div>' : '') + (it.status === 'MV' && it.jenisPengajuan === 'TIDAK_BERLAKU' ? '<div class="xs muted" style="margin-top:2px">pengajuan tidak berlaku</div>' : '') + '</div>' +
+        '<div class="c-dt">' + C.datesCell(it) + '</div><div class="c-bk">' + C.cekGroup(p, it) + '</div><div class="c-go">' + C.ic('chev-r', 'sm') + '</div></div>';
     }).join('');
-    var bar = '<div class="cl-bar"><div class="field"><label class="lbl" for="cl-pj">PJ</label><select class="sel" id="cl-pj" data-change="cl-pj"><option value="all">Semua PJ (' + p.items.length + ' item)</option>' +
+    var bar = '<div class="cl-bar"><div class="field"><label class="lbl" for="cl-pj">PJ</label><select class="sel" id="cl-pj" data-change="cl-pj"><option value="all">Semua PJ (' + vis.length + ' item)</option>' +
       pjs.map(function (u) { return '<option value="' + u + '"' + (u === fpj ? ' selected' : '') + '>' + E(C.nama(u)) + ' (' + cnt[u] + ')</option>'; }).join('') + '</select></div>' +
-      '<span class="muted sm cl-n" role="status" aria-live="polite">' + (fpj === 'all' ? p.items.length + ' item' : list.length + ' dari ' + p.items.length + ' item') + '</span>' +
+      '<span class="muted sm cl-n" role="status" aria-live="polite">' + (fpj === 'all' ? vis.length + ' item' + (semua ? '' : ' milik Anda (dari ' + p.items.length + ')') : list.length + ' dari ' + vis.length + ' item') + '</span>' +
       (fpj === 'all' ? '' : '<button type="button" class="btn sm" data-action="cl-reset">Setel ulang</button>') +
       '<div class="sortbar"><label class="lbl" for="cl-sort">Urutkan</label><select class="sel" id="cl-sort" data-change="cl-sort-sel">' + KOLOM.map(function (k) {
         return '<option value="' + k[0] + '"' + (sk === k[0] ? ' selected' : '') + '>' + k[1] + '</option>';
@@ -46,7 +47,7 @@
       return '<button type="button" class="thbtn" data-action="cl-sort" data-key="' + key + '" aria-pressed="' + on + '">' + label + '<span class="sort-ind' + (on ? (dir === 1 ? ' asc' : ' desc') : '') + '" aria-hidden="true"></span></button>';
     }
     var head = '<div class="cl-head" role="group" aria-label="Urutkan daftar kelengkapan"><span>' + hb('urut', 'No') + '</span><span>' + hb('nama', 'Dokumen') + ' <span class="clsep" aria-hidden="true">/</span> ' + hb('pj', 'PJ') + '</span><span>' +
-      hb('status', 'Status') + '</span><span>' + hb('tgl', 'Serah / terima') + '</span><span>' + hb('berkas', 'Berkas') + '</span><span></span></div>';
+      hb('status', 'Status') + '</span><span>' + hb('tgl', 'Serah / terima') + '</span><span>' + hb('cek', 'Centang') + '<span class="cek-cap" aria-hidden="true">Serah · Terima · Sesuai</span></span><span></span></div>';
     return bar + '<div class="cl">' + head + '<div role="list">' + rows + '</div></div>';
   };
   V.penugasan = function (p) {

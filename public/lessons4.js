@@ -1,39 +1,39 @@
-/* lessons4.js: pelajaran Subbag Umum: gabung PDF dan penyelesaian paket, serta koreksi data */
+/* lessons4.js: pelajaran Subbag Umum: PDF gabungan, penyelesaian paket, arsip per akun, serta koreksi data */
 (function () {
   var C = window.CERDAS, T = C.tut, S = C.tutS;
   var ADA = function (sel) { return function () { return !!document.querySelector(sel); }; };
   var X = '.dialog [data-dlg="close"]';
   T.daftar({
-    id: 'gabung', judul: 'Gabung PDF, cetak checklist, dan menyelesaikan paket', peran: 'UMUM', menit: 7, kelompok: 'Subbag Umum',
-    ringkas: 'Menggabungkan semua PDF paket, mencetak lembar checklist, lalu menyelesaikan atau membuka kembali paket.',
-    penutup: 'Gabung PDF dapat dijalankan kapan saja. Paket yang selesai hanya dapat dibaca sampai dibuka kembali.',
+    id: 'gabung', judul: 'PDF gabungan, menyelesaikan paket, dan arsip per akun', peran: 'UMUM', menit: 7, kelompok: 'Subbag Umum',
+    ringkas: 'Mengunggah PDF gabungan paket, mencetak checklist, menyelesaikan paket, lalu mengarsipkannya per akun.',
+    penutup: 'Muara setiap paket adalah Arsip per Akun: selesai, punya PDF gabungan, dan tercatat lokasi berkas fisiknya. Rekap Excel per akun tersedia di sana.',
     siap: function () { T.reset('UMUM', '#/paket/p2'); T.ctx.p = 'p2'; },
     langkah: [
-      S.info('Tombol tingkat paket', 'Di bagian atas halaman paket ada <b>Gabung PDF</b>, <b>Cetak checklist</b>, <b>Tandai selesai</b>, dan <b>Batalkan</b>. Tombol yang tampil bergantung pada peran Anda.', '.page-h'),
-      S.klik('Gabung PDF', 'Klik <b>Gabung PDF</b>. Semua PDF dalam paket dapat digabung menjadi satu berkas kapan pun dibutuhkan.', '[data-action="gabung"]', { ok: S.dlg }),
-      S.info('Opsi gabungan', 'Berkas gabungan memuat sampul, daftar isi dengan SHA-256 tiap berkas asli, bookmark per item, dan halaman keterangan untuk item yang tidak punya PDF.', '.dialog .db'),
-      S.klik('Buat berkas gabungan', 'Klik <b>Buat berkas gabungan</b>. Pada aplikasi sebenarnya proses ini berjalan di latar belakang dengan indikator kemajuan.', '[data-g="mulai"]', { ok: ADA('[data-g="unduh"]') }),
-      S.info('Hasil gabungan', 'Tampil nama berkas, jumlah halaman, ukuran, SHA-256, dan masa berlaku unduhan (24 jam). Di prototipe berkasnya tidak benar-benar dibuat.', '.dialog .db'),
-      S.klik('Tutup', 'Klik tanda <b>X</b> untuk menutup.', X, { ok: S.tanpaDlg }),
-      S.klik('Cetak checklist', 'Klik <b>Cetak checklist</b> untuk lembar yang dapat dicetak dan ditandatangani.', '[data-action="cetak"]', { ok: S.dlg }),
+      S.info('Tombol tingkat paket', 'Di bagian atas halaman paket ada <b>Ubah paket</b>, <b>Unggah PDF gabungan</b>, <b>Cetak checklist</b>, <b>Tandai selesai</b>, <b>Batalkan</b>, dan <b>Hapus</b>. Tombol yang tampil bergantung pada peran Anda.', '.page-h'),
+      S.klik('Unggah PDF gabungan', 'PJ menyerahkan dokumen fisik; Subbag Umum memindai dan menggabungkannya menjadi satu PDF. Klik <b>Unggah PDF gabungan</b>.', '[data-action="pdf-gab"]', { ok: S.dlg }),
+      S.klik('Pilih berkas', 'Pada aplikasi sebenarnya Anda memilih PDF dari komputer. Di sini klik <b>Pakai contoh berkas</b>.', '[data-pg="contoh"]', { ok: ADA('[data-pg="simpan"]:not([disabled])') }),
+      S.klik('Simpan', 'Klik <b>Simpan PDF gabungan</b>.', '[data-pg="simpan"]', { ok: function () { return S.tanpaDlg() && !!C.paket(T.ctx.p).pdfGabungan; } }),
+      S.info('PDF gabungan tercatat', 'Nama berkas, ukuran, pengunggah, dan waktunya tampil di data paket. Unggahan berikutnya menggantikannya dan tercatat di riwayat.', '.meta'),
+      S.klik('Cetak checklist', 'Klik <b>Cetak checklist</b> untuk lembar yang dapat ditempel pada berkas fisik.', '[data-action="cetak"]', { ok: S.dlg }),
       S.klik('Tutup', 'Klik tanda <b>X</b> untuk menutup.', X, { ok: S.tanpaDlg }),
       S.klik('Tandai selesai', 'Klik <b>Tandai selesai</b>.', '[data-action="paket-selesai"]', { ok: S.dlg }),
-      S.info('Belum bisa selesai', 'Paket hanya dapat diselesaikan bila semua item <b>Terverifikasi</b> atau <b>Tidak berlaku</b>. Daftar ini menunjukkan penghalangnya.', '.dialog .db'),
+      S.info('Belum bisa selesai', 'Paket hanya dapat diselesaikan bila semua item <b>Terverifikasi</b> (centang Sesuai) atau <b>Tidak berlaku</b>. Daftar ini menunjukkan penghalangnya.', '.dialog .db'),
       S.klik('Tutup', 'Klik tanda <b>X</b> untuk menutup.', X, { ok: S.tanpaDlg }),
       S.klik('Siapkan latihan', 'Supaya Anda dapat mencoba menyelesaikan paket, tekan tombol <b>Verifikasi semua item</b> pada kartu ini. Ini hanya untuk latihan.', '.page-h', {
         tip: 'Tekan tombol Verifikasi semua item pada kartu ini.',
         aksi: { label: 'Verifikasi semua item', fn: function () {
           var p = C.paket(T.ctx.p);
-          p.items.forEach(function (it) { if (it.status !== 'TB') { it.status = 'TV'; it.tglSerah = it.tglSerah || C.todayISO(); it.tglTerima = it.tglTerima || C.todayISO(); it.diverifOleh = C.pejabat.UMUM; it.diverifPada = Date.now(); } });
+          p.items.forEach(function (it) { if (it.status !== 'TB') { it.status = 'TV'; it.jenisPengajuan = null; it.tglSerah = it.tglSerah || C.todayISO(); it.tglTerima = it.tglTerima || C.todayISO(); it.diverifOleh = C.pejabat.UMUM; it.diverifPada = Date.now(); } });
           C.render();
         } },
         ok: function () { return C.paket(T.ctx.p).items.every(function (it) { return it.status === 'TV' || it.status === 'TB'; }); }
       }),
       S.klik('Tandai selesai', 'Sekarang klik <b>Tandai selesai</b>.', '[data-action="paket-selesai"]', { ok: function () { return C.paket(T.ctx.p).status === 'SELESAI'; } }),
-      S.info('Paket selesai', 'Setelah selesai, semua item hanya dapat dibaca. Subbag Umum masih dapat <b>Buka kembali paket</b> dengan alasan bila ada dokumen susulan.', '.page-h'),
-      S.klik('Buka kembali paket', 'Klik <b>Buka kembali paket</b>.', '[data-action="paket-buka"]', { ok: ADA('#rs-t') }),
-      S.isi('Alasan', 'Alasan wajib diisi dan tercatat.', '#rs-t', 'Ada dokumen susulan.'),
-      S.klik('Buka kembali', 'Klik <b>Buka kembali</b>.', '[data-dlg="ok"]', { ok: function () { return S.tanpaDlg() && C.paket(T.ctx.p).status === 'BERJALAN'; } })
+      S.klik('Arsipkan', 'Paket yang selesai diarsipkan per akun. Klik <b>Arsipkan</b>.', '[data-action="arsipkan"]', { ok: ADA('#ar-lok') }),
+      S.info('Lokasi arsip', 'Catat di mana berkas fisiknya disimpan. Sarannya memakai kode akun dan tahun, dan boleh diubah.', '#ar-lok'),
+      S.klik('Konfirmasi', 'Klik <b>Arsipkan</b>.', '[data-dlg="ok"]', { ok: function () { return S.tanpaDlg() && !!C.paket(T.ctx.p).arsip; } }),
+      S.nav('Arsip per Akun', 'Klik <b>Arsip per Akun</b> di menu.', '#/arsip'),
+      S.info('Arsip per akun', 'Paket selesai dikelompokkan menurut akun. Setiap kelompok punya tombol <b>Rekap akun (Excel)</b>; tombol di kanan atas merekap semua arsip. Bila ada dokumen susulan, paket dapat dibuka kembali dan arsipnya ikut dibatalkan.', '.page-h')
     ]
   });
   T.daftar({

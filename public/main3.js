@@ -18,12 +18,9 @@
     if (!w.pjUtama) e.pjUtama = 'Pilih PJ utama.';
     if (!w.tgl) e.tgl = 'Tanggal transaksi wajib diisi.';
     else if (w.tgl > today) e.tgl = 'Tanggal tidak boleh mendatang.';
-    var kw = (w.kwt || '').trim().toLowerCase();
-    if (kw) {
-      var yr = w.tgl ? w.tgl.slice(0, 4) : String(C.YEAR), dup = null;
-      C.db.paket.forEach(function (p) { if (p.kwt && p.kwt.toLowerCase() === kw && p.tanggal.slice(0, 4) === yr) dup = p; });
-      if (dup) e.kwt = 'No. KWT sudah dipakai paket ' + dup.kode + ' pada tahun yang sama.';
-    }
+    if (!(w.keg || '').trim()) e.keg = 'Kegiatan wajib diisi.';
+    if (!w.nilai || !(+w.nilai > 0)) e.nilai = 'Nilai transaksi wajib diisi dan lebih dari 0.';
+    (C.LEVEL || []).forEach(function (L, i) { if (!(w.ang || [])[i]) e['l' + (i + 1)] = L.n + ' wajib dipilih.'; });
     return e;
   }
   A['wiz-next'] = function () {

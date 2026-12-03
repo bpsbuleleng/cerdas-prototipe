@@ -75,14 +75,14 @@
   A.bukaPaket = function (p, alasan) {
     if (!C.can('buka_paket', p)) return fail('Hanya Subbag Umum yang dapat membuka kembali paket.');
     if (!alasan || !alasan.trim()) return fail('Alasan wajib diisi.');
-    p.status = 'BERJALAN'; p.selesaiPada = null; p.alasanBatal = ''; plog(p, 'PAKET_DIBUKA', alasan.trim());
+    p.status = 'BERJALAN'; p.selesaiPada = null; p.alasanBatal = ''; p.arsip = null; plog(p, 'PAKET_DIBUKA', alasan.trim());
     return ok('Paket dibuka kembali.');
   };
   A.buatPaket = function (w) {
     var tpl = C.tplById(w.tplId), n = C.paketNo(), now = Date.now();
     var p = {
-      id: 'p' + n, kode: 'SPJ-' + C.YEAR + '-' + ('0000' + n).slice(-5), kwt: w.kwt || '', akun: tpl.kode, tplId: tpl.id, tim: +w.tim, pjUtama: w.pjUtama,
-      tanggal: w.tgl, keg: w.keg || '', uraian: w.uraian || '', nilai: w.nilai ? +w.nilai : null, status: 'BERJALAN', dibuat: now, dibuatOleh: me(),
+      id: 'p' + n, kode: 'SPJ-' + C.YEAR + '-' + ('0000' + n).slice(-5), akun: tpl.kode, tplId: tpl.id, tim: +w.tim, pjUtama: w.pjUtama, ang: (w.ang || []).slice(),
+      tanggal: w.tgl, keg: (w.keg || '').trim(), uraian: (w.uraian || '').trim(), nilai: w.nilai ? +w.nilai : null, status: 'BERJALAN', dibuat: now, dibuatOleh: me(),
       items: [], alasanBatal: '', selesaiPada: null, penugasan: w.roleMap, log: []
     };
     tpl.items.forEach(function (t, idx) {
