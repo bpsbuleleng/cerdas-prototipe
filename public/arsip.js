@@ -125,10 +125,10 @@
         '<button class="btn sm" data-action="rekap-xlsx" data-k="akun" data-v="' + E(k) + '">' + C.ic('download', 'sm') + 'Rekap akun (Excel)</button></summary><div class="tblwrap" style="border:0;border-radius:0"><table class="tbl rt" data-tkey="ak-' + E(k) + '"><thead><tr><th>Kode paket</th><th>Kode SAKTI</th><th class="num">Nilai</th><th>Selesai</th><th>PDF gabungan</th><th>Arsip</th>' + (umum ? '<th class="nosort">Aksi</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table></div></details>';
     }).join('');
     return '<div class="page-h"><div><h2>Arsip per Akun</h2><p class="sub">Muara paket SPJ: paket yang selesai dikelompokkan menurut akun, diberi PDF gabungan, lalu diarsipkan dengan lokasi berkas fisiknya.</p></div>' +
-      '<button class="btn" data-action="rekap-xlsx" data-k="arsip">' + C.ic('download', 'sm') + 'Rekap arsip (Excel)</button></div>' + V.spjBar('arsip', selesai) + kpi +
+      '<button class="btn" data-action="rekap-xlsx" data-k="arsip">' + C.ic('download', 'sm') + 'Rekap arsip (Excel)</button></div>' + V.fpanel('arsip', selesai, { tanpa: ['pstatus', 'pdf', 'arsip', 'progres', 'telat'] }) + kpi +
       '<div class="row wrap between" style="margin-bottom:12px">' + V.chips(f, [['semua', 'Semua'], ['belum', 'Belum diarsipkan'], ['sudah', 'Sudah diarsipkan'], ['tanpa-pdf', 'Tanpa PDF gabungan', true]], 'arsip-f').replace('margin-bottom:12px', 'margin:0') +
       '<div class="field" style="margin:0;min-width:260px;flex:0 1 360px"><label class="sr-only" for="aq">Cari arsip</label><input class="inp" id="aq" type="search" placeholder="Cari kode, kegiatan, akun, atau lokasi" value="' + E(C.state.arsipQ || '') + '" data-input="aq"></div></div>' +
-      (grup ? '<div class="stack g16">' + grup + '</div>' : C.empty('archive', selesai.length ? 'Tidak ada yang cocok' : 'Belum ada paket selesai', selesai.length ? 'Ubah pilihan, SPJ, atau kata kunci.' : 'Paket muncul di sini setelah ditandai selesai.'));
+      (grup ? '<div class="stack g16">' + grup + '</div>' : C.empty('archive', selesai.length ? 'Tidak ada yang cocok' : 'Belum ada paket selesai', selesai.length ? 'Ubah pilihan, penyaring, atau kata kunci.' : 'Paket muncul di sini setelah ditandai selesai.'));
   };
 
   /* paket contoh yang selesai: sebagian sudah punya PDF gabungan dan arsip supaya halaman Arsip tidak kosong */

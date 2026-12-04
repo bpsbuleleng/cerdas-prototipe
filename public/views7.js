@@ -16,13 +16,13 @@
       if (p.status !== 'BERJALAN') return;
       p.items.forEach(function (it) { if (it.status === 'MV') rows.push({ p: p, it: it, umur: C.umurItem(p, it) }); });
     });
-    var bar = V.spjBar('antrian', rows.map(function (x) { return x.p; }));
-    rows = rows.filter(function (x) { return C.spjLolos('antrian', x.p); });
+    var bar = V.fpanel('antrian', rows, { item: ['pj'], tanpa: ['pstatus', 'pdf', 'arsip'] });
+    rows = rows.filter(function (x) { return C.spjLolos('antrian', x.p, x.it); });
     var all = rows.length;
     rows = rows.filter(function (x) {
       return C.cocok(f, x.it.jenisPengajuan !== 'DOKUMEN' ? 'tb' : x.it.tglTerima ? 'sudah' : 'belum');
     }).sort(function (a, b) { return b.umur - a.umur; });
-    var body = rows.length ? '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>Dokumen</th><th data-filter="PJ">PJ</th><th>Diserahkan</th><th data-filter="Keadaan">Keadaan</th><th class="num">Umur</th><th class="nosort">Centang dan aksi</th></tr></thead><tbody>' + rows.map(function (x) {
+    var body = rows.length ? '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>Dokumen</th><th>PJ</th><th>Diserahkan</th><th>Keadaan</th><th class="num">Umur</th><th class="nosort">Centang dan aksi</th></tr></thead><tbody>' + rows.map(function (x) {
       var d = x.it.jenisPengajuan === 'DOKUMEN', ks = !d ? 'Pengajuan tidak berlaku' : x.it.tglTerima ? 'Diterima, menunggu verifikasi' : 'Diserahkan, menunggu diterima';
       var act = !d ? V.ab('a-setuju-tb', 'Setujui', 'ok', x) + V.ab('a-tolak-tb', 'Tolak', 'danger', x) : C.cekHTML(x.p, x.it, 'terima') + C.cekHTML(x.p, x.it, 'sesuai') + V.ab('a-kembalikan', 'Kembalikan', 'danger', x);
       return '<tr><td data-l="Dokumen"><a href="#/paket/' + x.p.id + '?item=' + x.it.id + '"><b>' + E(C.short(x.it.nama)) + '</b></a><div class="xs muted mono">' + E(x.p.kode) + '</div></td><td data-l="PJ">' + E(C.nama(x.it.pj)) + '</td>' +

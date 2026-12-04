@@ -1,10 +1,9 @@
 /* logic1.js: filter dan agregasi untuk dashboard, antrian, dan tindak lanjut */
 (function () {
   var C = window.CERDAS;
-  /* tiap penyaring berupa daftar nilai yang dipilih (boleh lebih dari satu); daftar kosong berarti semua */
+  /* tiap penyaring berupa daftar nilai yang dipilih (boleh lebih dari satu); daftar kosong berarti semua. Kunci penyaring,
+     C.resetFilters, C.matchPaket, C.matchItem, dan C.flatItems ada di penyaring.js */
   C.filters = {};
-  C.resetFilters = function () { ['spj', 'periode', 'akun', 'tim', 'pj', 'status'].forEach(function (k) { C.filters[k] = []; }); };
-  C.resetFilters();
   C.cocok = function (dipilih, v) { return !dipilih || !dipilih.length || dipilih.indexOf(String(v)) >= 0; };
   /* tombol saring: menambah atau melepas satu nilai; "semua" mengosongkan pilihan */
   C.togel = function (dipilih, v) {
@@ -16,26 +15,6 @@
     items.forEach(function (it) { c[it.status] += 1; });
     c.berlaku = c.total - c.TB; c.pct = C.pct(c.TV, c.berlaku);
     return c;
-  };
-  C.matchPaket = function (p, f) {
-    if (!C.cocok(f.spj, p.id) || !C.cocok(f.akun, p.akun) || !C.cocok(f.tim, p.tim)) return false;
-    if (f.periode && f.periode.length) {
-      var m = C.parseISO(p.tanggal).getMonth() + 1;
-      return f.periode.some(function (x) { return (x.charAt(0) === 'T' ? Math.ceil(m / 3) : m) === +x.slice(1); });
-    }
-    return true;
-  };
-  C.flatItems = function (f) {
-    var out = [];
-    C.visiblePaket().forEach(function (p) {
-      if (!C.matchPaket(p, f)) return;
-      p.items.forEach(function (it) {
-        if (!C.itemVisible(p, it)) return;
-        if (!C.cocok(f.pj, it.pj) || !C.cocok(f.status, it.status)) return;
-        out.push({ p: p, it: it });
-      });
-    });
-    return out;
   };
   C.umurItem = function (p, it) {
     if (it.status === 'BD') return C.age(p.tanggal);

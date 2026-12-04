@@ -11,7 +11,7 @@
     T.qa('.overlay').forEach(function (o) { o.parentNode.removeChild(o); });
     C.seedAll();
     C.resetFilters();
-    C.state.paket = { q: '', sort: 'kode', dir: 'asc', page: 1, sel: {}, status: [] };
+    C.state.paket = { q: '', sort: 'kode', dir: 'asc', page: 1, sel: {} }; C.state.fpOpen = {};
     C.state.tugasQ = ''; C.notifOpen = false;
     C.state.detail = { tab: 'checklist', item: null, ver: null, page: 1 };
     C.state.antrian = []; C.state.tugas = ['perlu']; C.state.arsipF = []; C.state.spj = {}; C.state.wiz = null; C.state.menu = false; C.state.tab = 'tim';

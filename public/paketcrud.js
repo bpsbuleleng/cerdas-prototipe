@@ -137,9 +137,9 @@
   V.laporan = function () {
     var rep = [['paket', 'Rekap paket (CSV)', 'Satu baris per paket: kode, kode SAKTI, akun, tim, PJ utama, progres.'], ['item', 'Rekap item (CSV)', 'Satu baris per item: status, PJ, TGL DISERAHKAN KE UMUM, TGL DITERIMA, umur.'],
       ['tim', 'Progres per tim (CSV)', 'Jumlah item per status untuk setiap tim (bidang).']];
-    var n = C.spjSel('laporan').length;
-    return '<div class="page-h"><div><h2>Laporan dan Ekspor</h2><p class="sub">Rekap Excel memuat struktur anggaran level 1-6 untuk dicocokkan dengan SAKTI. CSV tetap tersedia untuk diolah lebih lanjut.</p></div></div>' + V.spjBar('laporan', C.visiblePaket()) +
-      (n ? '<div class="note info" style="margin-bottom:16px">Unduhan Excel dan CSV di bawah hanya memuat <b>' + n + ' SPJ</b> yang dipilih.</div>' : '') +
+    var semua = C.visiblePaket(), n = C.fAktif('laporan') ? semua.filter(function (p) { return C.spjLolos('laporan', p); }).length : -1;
+    return '<div class="page-h"><div><h2>Laporan dan Ekspor</h2><p class="sub">Rekap Excel memuat struktur anggaran level 1-6 untuk dicocokkan dengan SAKTI. CSV tetap tersedia untuk diolah lebih lanjut.</p></div></div>' + V.fpanel('laporan', semua) +
+      (n >= 0 ? '<div class="note info" style="margin-bottom:16px">Unduhan Excel dan CSV di bawah hanya memuat <b>' + n + ' dari ' + semua.length + ' paket</b> yang cocok dengan penyaring.</div>' : '') +
       '<div class="panel" style="margin-bottom:16px"><div class="row between wrap" style="padding:16px"><div><b>Rekap Excel (.xlsx)</b><div class="muted sm">Empat lembar: Rekap Paket (kode Program, Kegiatan, KRO, RO, Komponen, Akun), Rekap Item, Rekap per Akun, dan Struktur Anggaran. Hanya paket dalam lingkup Anda.</div></div>' +
       '<div class="row wrap"><button class="btn primary" data-action="rekap-xlsx" data-k="semua">' + C.ic('download', 'sm') + 'Unduh rekap Excel</button><button class="btn" data-action="rekap-xlsx" data-k="arsip">Rekap arsip</button></div></div></div><div class="panel">' +
       rep.map(function (r) {

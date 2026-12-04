@@ -1,9 +1,9 @@
 /* views7b.js: Laporan dan Ekspor (CSV sungguhan) dan hasil pencarian */
 (function () {
   var C = window.CERDAS, E = C.esc, V = C.V;
-  /* kind 'filter': mengikuti filter Beranda; selain itu mengikuti Filter SPJ halaman Laporan */
+  /* kind 'filter': mengikuti penyaring Beranda; selain itu mengikuti penyaring halaman Laporan */
   C.exportCSV = function (kind) {
-    var rows, f = kind === 'filter' ? C.filters : { spj: C.spjSel('laporan') };
+    var rows, f = C.fHal(kind === 'filter' ? 'dash' : 'laporan');
     if (kind === 'paket') {
       rows = [['Kode paket', 'Kode SAKTI', 'Akun', 'Nama akun', 'Varian', 'Tim', 'PJ utama', 'Tanggal transaksi', 'Status paket', 'Item', 'Terverifikasi', 'Kelengkapan (%)']];
       C.visiblePaket().filter(function (p) { return C.matchPaket(p, f); }).forEach(function (p) {
@@ -39,9 +39,9 @@
     var pk = C.visiblePaket().filter(function (p) { return (p.kode + ' ' + p.keg + ' ' + p.akun + ' ' + C.tplById(p.tplId).akun).toLowerCase().indexOf(s) >= 0; });
     var it = [];
     C.visiblePaket().forEach(function (p) { p.items.forEach(function (i) { if ((i.nama + ' ' + i.nomor).toLowerCase().indexOf(s) >= 0) it.push({ p: p, it: i }); }); });
-    /* kata kunci baru memulai Filter SPJ dari kosong */
-    if (C.state.cariQ !== s) { C.state.cariQ = s; C.state.spj.cari = []; }
-    var bar = pk.length || it.length ? V.spjBar('cari', pk.concat(it.map(function (x) { return x.p; }))) : '';
+    /* kata kunci baru memulai penyaring dari kosong */
+    if (C.state.cariQ !== s) { C.state.cariQ = s; C.state.spj.cari = C.fKosong(); }
+    var bar = pk.length || it.length ? V.fpanel('cari', pk.concat(it.map(function (x) { return x.p; }))) : '';
     pk = pk.filter(function (p) { return C.spjLolos('cari', p); });
     it = it.filter(function (x) { return C.spjLolos('cari', x.p); });
     var h1 = pk.length ? '<div class="tblwrap"><table class="tbl rt"><thead><tr><th>Kode paket</th><th>Kegiatan</th><th>Akun</th><th>Status</th></tr></thead><tbody>' + pk.slice(0, 20).map(function (p) {

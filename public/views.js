@@ -2,8 +2,8 @@
 (function () {
   var C = window.CERDAS, E = C.esc;
   C.V = {};
-  C.state = { route: { name: 'beranda', params: [], query: {} }, tab: 'tim', paket: { q: '', sort: 'kode', dir: 'asc', page: 1, sel: {}, status: [] },
-    detail: { tab: 'checklist', item: null, ver: null, page: 1 }, antrian: [], wiz: null, menu: false, tugas: ['perlu'], arsipF: [], spj: {} };
+  C.state = { route: { name: 'beranda', params: [], query: {} }, tab: 'tim', paket: { q: '', sort: 'kode', dir: 'asc', page: 1, sel: {} },
+    detail: { tab: 'checklist', item: null, ver: null, page: 1 }, antrian: [], wiz: null, menu: false, tugas: ['perlu'], arsipF: [], spj: {}, fpOpen: {} };
   C.counts = function () {
     var me = C.session.userId, o = { tugas: 0, antrian: 0, tindak: 0 };
     C.visiblePaket().forEach(function (p) {

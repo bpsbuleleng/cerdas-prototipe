@@ -40,8 +40,7 @@
     logout: function () { C.session.auth = false; C.saveSession(); C.state.menu = false; go('#/beranda'); },
     drill: function (el) { var k = at(el, 'data-key'), v = at(el, 'data-val'), a = C.filters[k]; C.filters[k] = a.length === 1 && a[0] === v ? [] : [v]; C.render(); },
     tab: function (el) { C.state.tab = at(el, 'data-tab'); C.render(); },
-    'filter-reset': function () { C.resetFilters(); C.state.paket.page = 1; C.render(); },
-    'spj-reset': function (el) { C.state.spj[at(el, 'data-hal')] = []; C.render(); },
+    /* filter-reset, spj-reset, dan pstatus: lihat penyaring.js */
     'ekspor-csv': function () { C.exportCSV('filter'); },
     'lap-csv': function (el) { C.exportCSV(at(el, 'data-k')); },
     sim: function (el) { C.toast(at(el, 'data-what') + ': hanya simulasi pada prototipe.'); },
@@ -68,7 +67,6 @@
     'cl-dir': function () { var D = C.state.detail; D.cdir = D.cdir === 'desc' ? 'asc' : 'desc'; C.render(); },
     'cl-reset': function () { C.state.detail.fpj = []; C.render(); },
     pg: function (el) { var s = C.state.paket; s.page = Math.max(1, s.page + parseInt(at(el, 'data-dir'), 10)); C.refreshTable(); },
-    pstatus: function (el) { var s = C.state.paket; s.status = C.togel(s.status, at(el, 'data-val')); s.page = 1; C.render(); },
     'gabung-pilih': function () { var ids = C.selIds(); if (ids.length) C.dlgGabung(ids); }
   };
 })();

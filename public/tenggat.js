@@ -74,12 +74,12 @@
 
   V.tindak = function () {
     var semua = C.tindak(C.flatItems({})), S = C.SET;
-    var bar = V.spjBar('tindak', semua.map(function (x) { return x.p; }));
-    var list = semua.filter(function (x) { return C.spjLolos('tindak', x.p); });
-    var body = list.length ? '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>Dokumen</th><th>Paket</th><th data-filter="PJ">PJ</th><th data-filter="Status">Status</th><th class="num">Keterlambatan</th></tr></thead><tbody>' + list.map(function (x) {
+    var bar = V.fpanel('tindak', semua, { item: ['pj', 'status'], tanpa: ['pstatus', 'pdf', 'arsip'] });
+    var list = semua.filter(function (x) { return C.spjLolos('tindak', x.p, x.it); });
+    var body = list.length ? '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>Dokumen</th><th>Paket</th><th>PJ</th><th>Status</th><th class="num">Keterlambatan</th></tr></thead><tbody>' + list.map(function (x) {
       return '<tr class="click" data-href="#/paket/' + x.p.id + '?item=' + x.it.id + '"><td data-l="Dokumen"><b>' + E(C.short(x.it.nama)) + '</b></td><td data-l="Paket"><span class="mono">' + E(x.p.kode) + '</span><div class="xs muted">' + E(C.timShort(C.timById(x.p.tim).nama)) + '</div></td>' +
         '<td data-l="PJ">' + E(C.nama(x.it.pj)) + '</td><td data-l="Status" data-v="' + E(C.STATUS[x.it.status].short) + '" data-sort="' + C.STATUS_URUT[x.it.status] + '">' + C.badge(x.it.status) + '</td><td data-l="Keterlambatan" class="num bad-t" data-sort="' + x.kunci + '">' + E(x.label) + '</td></tr>';
-    }).join('') + '</tbody></table></div>' : C.empty('check', 'Tidak ada yang tertahan', semua.length ? 'Tidak ada pada SPJ yang dipilih.' : 'Semua item masih dalam tenggat.');
+    }).join('') + '</tbody></table></div>' : C.empty('check', 'Tidak ada yang tertahan', semua.length ? 'Tidak ada yang cocok dengan penyaring.' : 'Semua item masih dalam tenggat.');
     var atur = (C.role() === 'UMUM' || C.role() === 'ADMIN') ? ' <a href="#/pengaturan">Ubah tenggat</a>' : '';
     return '<div class="page-h"><div><h2>Perlu Tindak Lanjut</h2><p class="sub">Tenggat: belum disampaikan ' + S.jamTenggatBaru + ' jam sejak paket dibuat, perlu perbaikan ' + S.jamTenggatPerbaikan + ' jam sejak dikembalikan. Menunggu Umum: belum diterima ' + S.hariBelumTerima + ' hari, belum diverifikasi ' + S.hariMV + ' hari.' + atur + '</p></div></div>' + bar + body;
   };
@@ -126,15 +126,15 @@
   var role0 = C.H.role;
   C.H.role = function (t) { C.notifOpen = false; C.resetFilters(); C.state.spj = {}; role0(t); C.notifToast(); };
 
-  /* Tugas Saya: kolom cari, penyaring SPJ/Status/Akun, centang serah, dan tenggat */
+  /* Tugas Saya: kolom cari, panel Filter, centang serah, dan tenggat */
   V.tugas = function () {
     var f = C.state.tugas, me = C.session.userId, rows = [], q = (C.state.tugasQ || '').toLowerCase().trim();
     C.visiblePaket().forEach(function (p) {
       if (p.status !== 'BERJALAN') return;
       p.items.forEach(function (it) { if (it.pj === me) rows.push({ p: p, it: it, umur: C.umurItem(p, it), t: C.tenggat(p, it) }); });
     });
-    var bar = V.spjBar('tugas', rows.map(function (x) { return x.p; }));
-    rows = rows.filter(function (x) { return C.spjLolos('tugas', x.p); });
+    var bar = V.fpanel('tugas', rows, { item: ['status'], tanpa: ['pstatus', 'pdf', 'arsip'] });
+    rows = rows.filter(function (x) { return C.spjLolos('tugas', x.p, x.it); });
     var perlu = rows.filter(function (x) { return x.it.status === 'BD' || x.it.status === 'PP'; });
     var show = !f.length ? rows : rows.filter(function (x) {
       return (f.indexOf('perlu') >= 0 && (x.it.status === 'BD' || x.it.status === 'PP')) || (f.indexOf('umum') >= 0 && x.it.status === 'MV');
@@ -144,7 +144,7 @@
       return q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
     });
     show = show.slice().sort(function (a, b) { return (a.t ? a.t.sisa : 9e15) - (b.t ? b.t.sisa : 9e15) || b.umur - a.umur; });
-    var body = show.length ? '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>Dokumen</th><th data-filter="Status">Status</th><th>Tenggat</th><th class="nosort">Centang serah</th><th>Paket</th><th data-filter="Akun">Akun</th><th>Catatan</th></tr></thead><tbody>' + show.map(function (x) {
+    var body = show.length ? '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>Dokumen</th><th>Status</th><th>Tenggat</th><th class="nosort">Centang serah</th><th>Paket</th><th>Akun</th><th>Catatan</th></tr></thead><tbody>' + show.map(function (x) {
       var tpl = C.tplById(x.p.tplId);
       return '<tr><td data-l="Dokumen"><a href="#/paket/' + x.p.id + '?item=' + x.it.id + '"><b>' + E(C.short(x.it.nama)) + '</b></a><div class="xs muted">' + C.peranTag(x.it) + '</div></td>' +
         '<td data-l="Status" data-v="' + E(C.STATUS[x.it.status].short) + '" data-sort="' + C.STATUS_URUT[x.it.status] + '">' + C.badge(x.it.status) + '</td>' +

@@ -20,7 +20,7 @@
       (tin.length > 6 ? '<div class="panel-b" style="border-top:1px solid var(--kertas-200)"><a href="#/tindak-lanjut">Lihat semua ' + tin.length + ' item</a></div>' : '') + '</section>' + lama;
   };
   V.beranda = function () {
-    var list = C.flatItems(C.filters), items = list.map(function (x) { return x.it; }), c = C.count(items), pk = {}, ak = {};
+    var list = C.flatItems(C.fHal('dash')), items = list.map(function (x) { return x.it; }), c = C.count(items), pk = {}, ak = {};
     list.forEach(function (x) { pk[x.p.id] = 1; ak[x.p.akun] = 1; });
     var r = C.role();
     var note = r === 'PJ' ? '<div class="note info" style="margin-bottom:16px">Menampilkan paket dalam lingkup Anda: paket yang Anda pimpin, paket timnya, dan paket yang memuat item Anda.</div>'

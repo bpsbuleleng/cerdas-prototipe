@@ -23,7 +23,7 @@
       var ev = [];
       C.db.paket.forEach(function (p) { if (C.spjLolos('log', p)) C.paketLog(p).forEach(function (e) { ev.push({ e: e, p: p }); }); });
       ev.sort(function (a, b) { return b.e.t - a.e.t; });
-      return head('Log Audit', 'Riwayat item dan paket, 60 kejadian terbaru. Pada aplikasi sebenarnya tabel ini append-only.') + V.spjBar('log', C.db.paket) + tbl(['Waktu', 'Pelaku', 'Aksi', 'Objek', 'Catatan'], ev.slice(0, 60).map(function (x) {
+      return head('Log Audit', 'Riwayat item dan paket, 60 kejadian terbaru. Pada aplikasi sebenarnya tabel ini append-only.') + V.fpanel('log', C.db.paket) + tbl(['Waktu', 'Pelaku', 'Aksi', 'Objek', 'Catatan'], ev.slice(0, 60).map(function (x) {
         return '<tr>' + td('Waktu', C.fmtTime(x.e.t), 'nowrap') + td('Pelaku', E(C.nama(x.e.oleh)) + (x.e.atasNama ? '<div class="xs muted">atas nama ' + E(C.nama(x.e.atasNama)) + '</div>' : '')) + td('Aksi', E(C.JENIS_EVENT[x.e.jenis] || x.e.jenis)) +
           td('Objek', '<span class="mono">' + E(x.p.kode) + '</span>' + (x.e.item ? '<div class="xs muted">item ' + x.e.item.urut + '</div>' : '')) + td('Catatan', x.e.catatan ? E(x.e.catatan) : '-') + '</tr>'; }));
     }

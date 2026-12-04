@@ -20,12 +20,11 @@
   };
   var KOLOM = [['kode', 'Kode paket'], ['akun', 'Akun'], ['keg', 'Kegiatan'], ['tim', 'Tim'], ['pj', 'PJ utama'], ['progres', 'Progres'], ['tanggal', 'Tanggal'], ['status', 'Status']];
   V.paketRows = function () {
-    var s = C.state.paket, f = C.filters, q = (s.q || '').toLowerCase();
+    var s = C.state.paket, f = C.fHal('dash'), q = (s.q || '').toLowerCase();
     var list = C.visiblePaket().filter(function (p) {
       if (!C.matchPaket(p, f)) return false;
-      if (!C.cocok(s.status, p.status)) return false;
-      if (f.pj.length && !p.items.some(function (it) { return C.cocok(f.pj, it.pj); })) return false;
-      if (f.status.length && !p.items.some(function (it) { return C.cocok(f.status, it.status); })) return false;
+      /* PJ item dan status dokumen: cukup satu item terlihat yang cocok dengan keduanya */
+      if ((f.pj.length || f.status.length) && !p.items.some(function (it) { return C.itemVisible(p, it) && C.matchItem(it, f); })) return false;
       if (q) {
         var hay = (p.kode + ' ' + p.keg + ' ' + p.akun + ' ' + C.tplById(p.tplId).akun + ' ' + C.nama(p.pjUtama)).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
@@ -67,7 +66,7 @@
   };
   V.paketList = function () {
     var s = C.state.paket;
-    var chips = V.chips(s.status, [['semua', 'Semua'], ['BERJALAN', 'Berjalan'], ['SELESAI', 'Selesai'], ['DIBATALKAN', 'Dibatalkan']], 'pstatus').replace('margin-bottom:12px', 'margin:0');
+    var chips = V.chips(C.filters.pstatus, [['semua', 'Semua'], ['BERJALAN', 'Berjalan'], ['SELESAI', 'Selesai'], ['DIBATALKAN', 'Dibatalkan']], 'pstatus').replace('margin-bottom:12px', 'margin:0');
     var act = (C.can('buat_paket') ? '<a class="btn primary" href="#/paket/baru">' + C.ic('plus', 'sm') + 'Buat paket</a>' : '') +
       '<button class="btn" data-action="rekap-xlsx" data-k="paket">' + C.ic('download', 'sm') + 'Rekap Excel</button>';
     return '<div class="page-h"><div><h2>Paket SPJ</h2><p class="sub">Satu paket mewakili satu transaksi pada satu akun. Urutan bawaan: kode SPJ.</p></div><div class="row wrap">' + act + '</div></div>' +

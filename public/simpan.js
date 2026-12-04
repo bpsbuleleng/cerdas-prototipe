@@ -105,7 +105,7 @@
       if (window.console) console.error(e);
       var box = document.getElementById('page') || document.getElementById('app');
       if (box) box.innerHTML = '<div class="panel" style="max-width:640px"><div class="panel-b"><h2 tabindex="-1">Halaman tidak dapat ditampilkan</h2>' +
-        '<p class="muted" style="margin:8px 0 16px">Terjadi kesalahan pada prototipe (<span class="mono">' + C.esc(e && e.message) + '</span>). Biasanya karena data tersimpan dari versi lama. Kembali ke Beranda; bila tetap, setel ulang data demo.</p>' +
+        '<p class="muted" style="margin:8px 0 16px">Terjadi kesalahan pada prototipe (<span class="mono">' + C.esc(e && e.message) + '</span>). Biasanya karena browser masih memakai berkas versi lama atau data tersimpan dari versi lama. Muat ulang dengan Ctrl+Shift+R (di ponsel: tutup lalu buka lagi halamannya); bila tetap, kembali ke Beranda atau setel ulang data demo.</p>' +
         '<div class="row wrap"><button class="btn" data-action="galat-beranda">Ke Beranda</button><button class="btn danger" data-action="galat-setel">Setel ulang data demo</button></div></div></div>';
     }
   };

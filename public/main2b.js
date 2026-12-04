@@ -27,8 +27,6 @@
   };
   var H = C.H = {
     role: function (t) { C.setRole(t.value); C.state.paket.sel = {}; C.state.wiz = null; C.state.menu = false; C.render(true); },
-    filter: function (t) { C.filters[at(t, 'data-key')] = C.pilihan(t); C.state.paket.page = 1; C.render(); },
-    spj: function (t) { C.state.spj[at(t, 'data-hal')] = C.pilihan(t); C.render(); },
     'dash-sort-sel': function (t) { C.state.dsort = t.value ? { key: t.value, dir: t.value === 'nama' ? 'asc' : 'desc' } : null; C.render(); },
     'cl-pj': function (t) { C.state.detail.fpj = C.pilihan(t); C.render(); },
     'cl-sort-sel': function (t) { var D = C.state.detail; D.csort = t.value; D.cdir = C.clFirstDir(t.value); C.render(); },
