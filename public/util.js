@@ -60,6 +60,14 @@
     box.appendChild(t);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4200);
   };
+  /* galat tak terduga (mis. di penangan klik): beri tahu pengguna supaya tombol tidak tampak diam saja, dan pesannya dapat
+     dilaporkan penguji */
+  var galatT = 0;
+  window.addEventListener('error', function (e) {
+    if (Date.now() - galatT < 4000) return;
+    galatT = Date.now();
+    C.toast('Terjadi kesalahan pada prototipe' + (e && e.message ? ' (' + e.message + ')' : '') + '. Muat ulang halaman; bila berulang, pakai Setel ulang data demo di Informasi Aplikasi.', 'bad');
+  });
   C.store = {
     get: function (k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } },
     set: function (k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* diabaikan */ } }

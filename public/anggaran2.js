@@ -66,7 +66,8 @@
       C.angChildren(parent, lv).forEach(function (n) {
         var pk = dipakai(n.id), btn = function (a, t, x) { return '<button class="btn sm' + (x || '') + '" data-action="' + a + '" data-id="' + n.id + '" data-lv="' + (n.lv + 1) + '" data-parent="' + n.id + '">' + t + '</button>'; };
         rows.push('<tr><td data-l="Level" data-sort="' + n.lv + '"><span class="tag">' + n.lv + ' ' + E(C.LEVEL[n.lv - 1].n) + '</span></td><td data-l="Kode" class="mono nowrap">' + E(n.kode) + '</td>' +
-          '<td data-l="Uraian"><span style="padding-left:' + ((n.lv - 1) * 16) + 'px;display:inline-block">' + E(n.uraian) + '</span></td><td data-l="Kode lengkap" class="mono xs nowrap">' + E(C.angKodePenuh(n)) + '</td>' +
+          '<td data-l="Uraian"><span style="padding-left:' + ((n.lv - 1) * 16) + 'px;display:inline-block">' + E(n.uraian) +
+          (C.angLengkap(n) ? '' : ' <span class="tag warn" title="Tambahkan turunan sampai Komponen supaya muncul di pilihan Buat paket">belum sampai Komponen</span>') + '</span></td><td data-l="Kode lengkap" class="mono xs nowrap">' + E(C.angKodePenuh(n)) + '</td>' +
           '<td data-l="Dipakai" class="num">' + pk + ' paket</td><td data-l="Aksi"><div class="row wrap">' + (n.lv < 5 ? btn('ang-tambah', C.ic('plus', 'sm') + C.LEVEL[n.lv].n) : '') +
           btn('ang-ubah', 'Ubah') + btn('ang-hapus', 'Hapus', ' danger') + '</div></td></tr>');
         if (n.lv < 5) jalan(n.id, n.lv + 1);
@@ -75,7 +76,7 @@
     jalan(null, 1);
     return '<div class="page-h"><div><h2>Struktur Anggaran</h2><p class="sub">Level 1-5 di atas akun (level 6): ' + C.LEVEL.map(function (l) { return l.n; }).join(', ') + '. Kode lengkap paket dipakai untuk sinkronisasi ke SAKTI.</p></div>' +
       '<button class="btn primary" data-action="ang-tambah" data-lv="1">' + C.ic('plus', 'sm') + 'Tambah Program</button></div>' +
-      '<div class="note warn" style="margin-bottom:12px"><b>Data contoh.</b> Kode dan uraian ini hanya ilustrasi dan harus diganti dengan POK/DIPA kantor. Level Sub Komponen belum dipakai; bila perlu, kodenya dapat disisipkan sebelum akun.</div>' +
+      '<div class="note warn" style="margin-bottom:12px"><b>Data contoh.</b> Kode dan uraian ini hanya ilustrasi dan harus diganti dengan POK/DIPA kantor. Level Sub Komponen belum dipakai; bila perlu, kodenya dapat disisipkan sebelum akun. Simpul bertanda <b>belum sampai Komponen</b> tidak muncul di pilihan Buat paket sampai turunannya lengkap.</div>' +
       '<div class="tblwrap"><table class="tbl rt" data-unit="baris"><thead><tr><th data-filter="Level">Level</th><th>Kode</th><th>Uraian</th><th>Kode lengkap</th><th class="num">Dipakai</th><th class="nosort">Aksi</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
   };
   var admin0 = V.admin;

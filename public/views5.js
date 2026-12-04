@@ -26,9 +26,11 @@
     var W = C.MK_WAJIB;
     return '<div class="grid3">' + C.LEVEL.map(function (L, i) {
       var parent = i ? ang[i - 1] : null, ok = !i || !!parent, id = 'w-l' + (i + 1), e = err['l' + (i + 1)];
-      var opts = ok ? C.angChildren(parent, i + 1) : [];
-      return '<div class="field"><label class="lbl" for="' + id + '">' + (i + 1) + '. ' + E(L.n) + W + '</label><select class="sel' + (e ? ' invalid' : '') + '" id="' + id + '" ' + attr + ' data-lv="' + i + '"' + (ok ? '' : ' disabled') + '>' +
-        '<option value="">' + (ok ? 'Pilih ' + E(L.n) : 'Pilih ' + E(C.LEVEL[i - 1].n) + ' lebih dulu') + '</option>' +
+      var opts = ok ? C.angPilihan(parent, i + 1) : [], cur = ang[i] ? C.angNode(ang[i]) : null;
+      if (cur && opts.indexOf(cur) < 0) opts.push(cur);
+      var kosong = ok && !opts.length; /* struktur belum dilengkapi Administrator sampai Komponen */
+      return '<div class="field"><label class="lbl" for="' + id + '">' + (i + 1) + '. ' + E(L.n) + W + '</label><select class="sel' + (e ? ' invalid' : '') + '" id="' + id + '" ' + attr + ' data-lv="' + i + '"' + (ok && !kosong ? '' : ' disabled') + '>' +
+        '<option value="">' + (kosong ? 'Belum ada ' + E(L.n) + ' yang lengkap sampai Komponen' : ok ? 'Pilih ' + E(L.n) : 'Pilih ' + E(C.LEVEL[i - 1].n) + ' lebih dulu') + '</option>' +
         opts.map(function (n) { return opt(n.id, n.kode + ' ' + n.uraian, ang[i]); }).join('') + '</select>' + (e ? '<div class="err">' + E(e) + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   };

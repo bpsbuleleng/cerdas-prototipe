@@ -38,6 +38,12 @@
     return C.ang.nodes.filter(function (n) { return n.lv === lv && (lv === 1 ? !n.parent : n.parent === parent); })
       .sort(function (a, b) { return coll ? coll.compare(a.kode, b.kode) : (a.kode < b.kode ? -1 : 1); });
   };
+  /* simpul yang punya jalur sampai Komponen (level 5). Simpul baru dari Administrator yang belum punya turunan tidak ditawarkan
+     di Buat paket dan Ubah paket, supaya pengisi tidak terhenti di level berikutnya yang kosong. */
+  C.angLengkap = function (n) {
+    return !!n && (n.lv >= 5 || C.ang.nodes.some(function (k) { return k.parent === n.id && k.lv === n.lv + 1 && C.angLengkap(k); }));
+  };
+  C.angPilihan = function (parent, lv) { return C.angChildren(parent, lv).filter(C.angLengkap); };
   /* jalur level 1-5 dari simpul level 5 */
   C.angPath = function (leafId) {
     var out = [], n = C.angNode(leafId);
@@ -83,7 +89,7 @@
     for (var i = lv + 1; i < 5; i++) w.ang[i] = '';
     for (i = lv; i < 5; i++) delete w.err['l' + (i + 1)];
     for (i = lv + 1; i < 5 && w.ang[i - 1]; i++) { /* isi otomatis bila hanya ada satu pilihan */
-      var kids = C.angChildren(w.ang[i - 1], i + 1);
+      var kids = C.angPilihan(w.ang[i - 1], i + 1);
       if (kids.length !== 1) break;
       w.ang[i] = kids[0].id;
     }

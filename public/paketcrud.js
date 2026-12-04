@@ -62,7 +62,7 @@
         baca();
         var lv = +t.getAttribute('data-lv'); o.ang[lv] = t.value;
         for (var i = lv + 1; i < 5; i++) o.ang[i] = '';
-        for (i = lv + 1; i < 5 && o.ang[i - 1]; i++) { var k = C.angChildren(o.ang[i - 1], i + 1); if (k.length !== 1) break; o.ang[i] = k[0].id; }
+        for (i = lv + 1; i < 5 && o.ang[i - 1]; i++) { var k = C.angPilihan(o.ang[i - 1], i + 1); if (k.length !== 1) break; o.ang[i] = k[0].id; }
         draw();
       }
     });
