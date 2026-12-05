@@ -14,7 +14,7 @@
   function ok(m) { return { ok: true, msg: m }; }
   var A = C.act = {};
   A.unggah = function (p, it, o) {
-    if (!C.can('unggah', p, it)) return fail('Anda tidak berhak mengunggah untuk item ini.');
+    if (!C.can('unggah', p, it)) return fail('Serah hanya oleh PJ item ini (' + C.nama(it.pj) + ') atau Subbag Umum.');
     var tgl = o.tglSerah || C.todayISO();
     if (tgl > C.todayISO()) return fail('TGL DISERAHKAN tidak boleh tanggal mendatang.');
     if (it.wajibPdf && !o.meta) return fail('Item ini wajib PDF. Pilih berkas lebih dulu.');

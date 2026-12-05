@@ -30,8 +30,8 @@
       if (Object.keys(e).length) { C.render(); focusInvalid(); return; }
       var key = w.akun + '|' + w.tplId + '|' + w.tim;
       if (w.rmKey !== key) { w.roleMap = C.defaultPenugasan(C.tplById(w.tplId), +w.tim, null); w.rmKey = key; w.tb = {}; w.tbOn = {}; }
-      w.step = 2;
-    } else if (w.step === 2) w.step = 3;
+      w.step = 2; /* langkah terakhir: item dan tidak berlaku (penugasan peran otomatis sejak 5 Des 2026) */
+    }
     w.err = {}; C.render(true); focusHead();
   };
   A['wiz-prev'] = function () { var w = W(); w.step = Math.max(1, w.step - 1); w.err = {}; C.render(true); focusHead(); };
@@ -65,10 +65,13 @@
       if (ak && ak.tpls.length === 1) w.tplId = ak.tpls[0].id;
     }
     if (k === 'akun' || k === 'tplId') { w.roleMap = {}; w.rmKey = ''; w.tb = {}; w.tbOn = {}; }
+    if (k === 'tim') { /* PJ utama hanya ketua tim atau PJK tim itu; terpilih otomatis (PJ: dirinya, Subbag Umum: ketua tim) */
+      w.pjUtama = v ? C.pjUtamaAwal(v) : '';
+      if (w.pjUtama) delete w.err.pjUtama;
+    }
     C.render();
   };
   I.wiz = function (t) { var w = W(), k = at(t, 'data-key'); w[k] = t.value; clearErr(t, w, k); };
-  H['wiz-role'] = function (t) { var w = W(), r = at(t, 'data-peran'); if (t.value) w.roleMap[r] = t.value; else delete w.roleMap[r]; };
   H['wiz-tb'] = function (t) {
     var w = W(), i = at(t, 'data-idx');
     w.tbOn[i] = t.checked;

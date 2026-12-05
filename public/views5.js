@@ -1,9 +1,32 @@
-/* views5.js: wizard Buat paket, langkah 1 (data dasar) dan 2 (penugasan peran) */
+/* views5.js: wizard Buat paket, langkah 1 (data dasar). Langkah penugasan peran dihapus 5 Des 2026 atas permintaan pengguna: PJ item
+   terisi otomatis dari kolom PJ template (lihat seed2.js C.defaultPenugasan dan C.resolvePJ). */
 (function () {
   var C = window.CERDAS, E = C.esc, V = C.V;
   C.newWiz = function () {
     var r = C.role(), me = C.me();
     return { step: 1, ang: ['', '', '', '', ''], akun: '', tplId: '', tim: '', pjUtama: r === 'PJ' ? me.id : '', tgl: C.todayISO(), keg: '', uraian: '', nilai: '', roleMap: {}, rmKey: '', tbOn: {}, tb: {}, extra: [], err: {} };
+  };
+  /* Pilihan PJ utama (permintaan pengguna 5 Des 2026): hanya ketua tim atau PJK (penanggung jawab kegiatan). Data pegawai belum
+     menandai PJK, jadi di prototipe PJK = pegawai teknis yang membuat paket (dirinya sendiri); Subbag Umum yang membuat paket
+     memilih PJK dari anggota tim. PJ utama yang sudah tersimpan selalu ikut ditampilkan. */
+  C.pjUtamaOpsi = function (timId, cur) {
+    var t = C.timById(+timId), out = [], ada = {}, me = C.session.userId;
+    function add(id, ket) { if (!id || ada[id] || !C.userById(id)) return; ada[id] = 1; out.push({ id: id, ket: ket }); }
+    if (t) {
+      add(t.ketua, 'Ketua tim');
+      if (C.role() === 'PJ') { if (t.anggota.indexOf(me) >= 0) add(me, 'PJK, Anda'); }
+      else t.anggota.forEach(function (u) { add(u, 'PJK'); });
+    }
+    if (cur) add(cur, 'PJ utama sekarang');
+    return out;
+  };
+  C.pjUtamaAwal = function (timId) {
+    var o = C.pjUtamaOpsi(timId), me = C.session.userId;
+    if (C.role() === 'PJ') for (var i = 0; i < o.length; i++) if (o[i].id === me) return me;
+    return o.length ? o[0].id : '';
+  };
+  C.pjUtamaOptions = function (timId, sel) {
+    return C.pjUtamaOpsi(timId, sel).map(function (o) { return '<option value="' + E(o.id) + '"' + (o.id === sel ? ' selected' : '') + '>' + E(C.nama(o.id)) + ' (' + E(o.ket) + ')</option>'; }).join('');
   };
   C.akunList = function () {
     var m = {};
@@ -47,32 +70,14 @@
       fld('akun', '6. Akun' + W, '<select class="sel' + (e.akun ? ' invalid' : '') + '" id="w-akun" data-change="wiz" data-key="akun"><option value="">Pilih akun</option>' + ak.map(function (a) { return opt(a.kode, a.kode + ' ' + a.nama, w.akun); }).join('') + '</select>', e.akun) +
       fld('tplId', 'Varian template' + W, '<select class="sel' + (e.tplId ? ' invalid' : '') + '" id="w-tplId" data-change="wiz" data-key="tplId"' + (cur ? '' : ' disabled') + '><option value="">' + (cur ? 'Pilih varian' : 'Pilih akun lebih dulu') + '</option>' +
         (cur ? cur.tpls.map(function (t) { return opt(t.id, t.varian + ' (' + t.items.length + ' item)', w.tplId); }).join('') : '') + '</select>', e.tplId,
-        multi ? 'Akun ini punya ' + cur.tpls.length + ' daftar kelengkapan (varian). Pilih yang sesuai jenis transaksinya.' : 'Varian = daftar kelengkapan yang disalin ke paket. Satu akun bisa punya beberapa, mis. 521211 Bahan (BB) atau Konsumsi Rapat (KR).') +
+        multi ? 'Akun ini punya ' + cur.tpls.length + ' daftar kelengkapan (varian). Pilih yang sesuai jenis transaksinya.' : 'Varian = daftar kelengkapan yang disalin ke paket. Satu akun bisa punya beberapa, mis. 521213 Honor Petugas atau Honor Inda.') +
       fld('tim', 'Tim kerja (bidang)' + W, '<select class="sel' + (e.tim ? ' invalid' : '') + '" id="w-tim" data-change="wiz" data-key="tim"><option value="">Pilih tim</option>' + timOpts.map(function (t) { return opt(t.id, C.timShort(t.nama), w.tim); }).join('') + '</select>', e.tim) +
-      fld('pjUtama', 'PJ utama' + W, '<select class="sel' + (e.pjUtama ? ' invalid' : '') + '" id="w-pjUtama" data-change="wiz" data-key="pjUtama"><option value="">Pilih PJ utama</option>' + C.userOptions(w.pjUtama) + '</select>', e.pjUtama) +
+      fld('pjUtama', 'PJ utama' + W, '<select class="sel' + (e.pjUtama ? ' invalid' : '') + '" id="w-pjUtama" data-change="wiz" data-key="pjUtama"' + (w.tim ? '' : ' disabled') + '><option value="">' + (w.tim ? 'Pilih PJ utama' : 'Pilih tim lebih dulu') + '</option>' +
+        (w.tim ? C.pjUtamaOptions(w.tim, w.pjUtama) : '') + '</select>', e.pjUtama, 'Ketua tim atau PJK. Item berperan Katim pada template menjadi tugas PJ utama.') +
       fld('tgl', 'Tanggal transaksi' + W, inp('tgl', 'date', '', 'max="' + C.todayISO() + '"'), e.tgl) +
       fld('nilai', 'Nilai transaksi (Rp)' + W, inp('nilai', 'number', 'mis. 1250000', 'min="1" step="1"'), e.nilai) +
       '</div>' + fld('keg', 'Kegiatan' + W, inp('keg', 'text', 'mis. Pengadaan bahan survei harga'), e.keg) +
       fld('uraian', 'Uraian' + O, '<textarea class="txa" id="w-uraian" rows="2" data-input="wiz" data-key="uraian">' + E(w.uraian) + '</textarea>', '') +
       '<div class="row" style="justify-content:flex-end;margin-top:8px"><a class="btn" href="#/paket">Batal</a><button class="btn primary" data-action="wiz-next">Lanjut' + C.ic('arrow', 'sm') + '</button></div>';
-  };
-  V.wiz2 = function (w) {
-    var tpl = C.tplById(w.tplId), tim = C.timById(w.tim), used = V.rolesUsed(tpl);
-    var rows = used.map(function (u) {
-      var src = C.PERAN_SUMBER[u.r], cell, how;
-      if (src === 'PJ_UTAMA') { cell = '<span class="muted">PJ utama mengumpulkan dari pihak terkait</span>'; how = 'PJ utama'; }
-      else {
-        var v = w.roleMap[u.r] || '';
-        var pool = C.users.filter(function (x) { return x.roles.indexOf('PJ') >= 0; });
-        cell = '<select class="sel" data-change="wiz-role" data-peran="' + u.r + '" aria-label="Pengguna untuk peran ' + E(C.PERAN[u.r]) + '"><option value="">Belum ditentukan (PJ utama)</option>' +
-          pool.map(function (x) { return opt(x.id, x.nama, v); }).join('') + '</select>';
-        how = src === 'KETUA_TIM' ? 'Ketua tim paket' : src === 'DEFAULT' ? 'Pejabat bawaan' : 'Dipilih per paket';
-      }
-      return '<tr><td data-l="Peran"><b>' + E(C.PERAN[u.r]) + '</b></td><td data-l="Cara terisi">' + how + '</td><td data-l="Pengguna" style="min-width:240px">' + cell + '</td><td data-l="Item" class="num">' + u.n + '</td></tr>';
-    }).join('');
-    return '<p class="muted" style="margin-bottom:12px">Peran pada template (' + E(tpl.sheet) + ') diterjemahkan menjadi orang. Item mewarisi penugasan ini dan PJ-nya dapat diganti per item sesudah paket dibuat.</p>' +
-      '<div class="tblwrap"><table class="tbl rt"><thead><tr><th>Peran penugasan</th><th>Cara terisi</th><th class="nosort">Pengguna</th><th class="num">Item</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="hint" style="margin-top:8px">Tim: ' + E(C.timShort(tim.nama)) + '. Peran tanpa pengguna ditandai "belum ditentukan" dan sementara dipegang PJ utama.</p>' +
-      '<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-action="wiz-prev">Kembali</button><button class="btn primary" data-action="wiz-next">Lanjut' + C.ic('arrow', 'sm') + '</button></div>';
   };
 })();

@@ -11,8 +11,9 @@
   };
   C.ST_ORDER = ['TV', 'MV', 'PP', 'BD', 'TB'];
   C.ROLES = { ADMIN: 'Administrator', UMUM: 'Subbagian Umum', PJ: 'Bidang teknis / PJ', PIMPINAN: 'Pimpinan' };
-  C.PERAN = { UMUM: 'Umum', KATIM: 'Katim', PBJ: 'PBJ', PANITIA: 'Panitia', PPK: 'PPK', OPERATOR_BOS: 'Operator BOS', SM: 'SM (Subject Matter)', YBS: 'Ybs', PENGAJAR: 'Pengajar', REKANAN: 'Rekanan', PJ_UTAMA: 'PJ utama' };
-  C.PERAN_SUMBER = { KATIM: 'KETUA_TIM', SM: 'KETUA_TIM', PPK: 'DEFAULT', PBJ: 'DEFAULT', UMUM: 'DEFAULT', PANITIA: 'PER_PAKET', OPERATOR_BOS: 'PER_PAKET', YBS: 'PJ_UTAMA', PENGAJAR: 'PJ_UTAMA', REKANAN: 'PJ_UTAMA', PJ_UTAMA: 'PJ_UTAMA' };
+  C.PERAN = { UMUM: 'Umum', KATIM: 'Katim (PJ utama)', PBJ: 'PBJ', PANITIA: 'Panitia', PPK: 'PPK', OPERATOR_BOS: 'Operator BOS', SM: 'SM (Subject Matter)', YBS: 'Ybs', PENGAJAR: 'Pengajar', REKANAN: 'Rekanan', PJ_UTAMA: 'PJ utama' };
+  /* 5 Des 2026: item Katim dipegang PJ utama (ketua tim atau PJK), permintaan pengguna */
+  C.PERAN_SUMBER = { KATIM: 'PJ_UTAMA', SM: 'KETUA_TIM', PPK: 'DEFAULT', PBJ: 'DEFAULT', UMUM: 'DEFAULT', PANITIA: 'PER_PAKET', OPERATOR_BOS: 'PER_PAKET', YBS: 'PJ_UTAMA', PENGAJAR: 'PJ_UTAMA', REKANAN: 'PJ_UTAMA', PJ_UTAMA: 'PJ_UTAMA' };
   C.SET = { larangSendiri: true, maksMB: 20, maksHal: 300, hariMV: 3, hariPP: 7, hariBelumTerima: 2, hariBD: 14 };
   C.JENIS_EVENT = {
     BUAT: 'Item dibuat', UNGGAH_VERSI: 'Mengunggah versi', KOMPRES: 'Kompresi dipakai', SERAHKAN: 'Menyerahkan ke Umum', TERIMA: 'Menerima dokumen',

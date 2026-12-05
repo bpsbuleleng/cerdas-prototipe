@@ -40,7 +40,8 @@
       case 'buat_paket': return r === 'UMUM' || r === 'PJ';
       case 'selesai': case 'batal': return r === 'UMUM' && open;
       case 'buka_paket': return r === 'UMUM' && p.status !== 'BERJALAN';
-      case 'unggah': return open && (st === 'BD' || st === 'PP') && (r === 'UMUM' || (r === 'PJ' && owner));
+      /* 5 Des 2026: Serah hanya oleh PJ item itu sendiri (atau Subbag Umum); PJ utama tidak lagi mencentang item milik Umum atau PPK */
+      case 'unggah': return open && (st === 'BD' || st === 'PP') && (r === 'UMUM' || (r === 'PJ' && it.pj === me));
       case 'batal_serah': return open && st === 'MV' && it.jenisPengajuan === 'DOKUMEN' && !it.tglTerima && (r === 'UMUM' || (r === 'PJ' && owner && it.serahOleh === me));
       case 'batal_terima': return open && r === 'UMUM' && st === 'MV' && it.jenisPengajuan === 'DOKUMEN' && !!it.tglTerima;
       case 'ubah_paket': return open && (r === 'UMUM' || (r === 'PJ' && (p.pjUtama === me || p.dibuatOleh === me)));

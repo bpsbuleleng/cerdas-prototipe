@@ -3,7 +3,7 @@
    peran template. Tutorial memakai data latihan sendiri: data pengguna dicadangkan saat pelajaran dimulai dan dipulihkan saat
    pelajaran ditutup. Dimuat paling akhir sebelum main3.js. */
 (function () {
-  var C = window.CERDAS, A = C.act, T = C.tut, KEY = 'cerdas-data-v2';
+  var C = window.CERDAS, A = C.act, T = C.tut, KEY = 'cerdas-data-v3';
   var S = C.simpan = { off: false, terakhir: null, tut: null, mulai: false };
   function klon(x) { return JSON.parse(JSON.stringify(x)); }
   var SET0 = klon(C.SET), ANG0 = klon(C.ang), TPL0 = window.CERDAS_DATA.templates.map(function (t) { return t.items.map(function (i) { return [i.r, i.r2]; }); });
@@ -113,5 +113,13 @@
   C.A['galat-setel'] = function () { S.hapus(); C.state.wiz = null; location.hash = '#/beranda'; location.reload(); };
 
   var st = ls(), raw = st ? st.getItem(KEY) : null;
+  /* 5 Des 2026: PJ item kini mengikuti kolom PJ template (Katim dipegang PJ utama) dan wizard tanpa penugasan peran. Data tersimpan
+     versi sebelumnya memakai susunan PJ lama, jadi tidak dimuat; data demo dimulai ulang dan pengguna diberi tahu sekali. */
+  try {
+    if (st && !raw && st.getItem('cerdas-data-v2')) {
+      st.removeItem('cerdas-data-v2');
+      setTimeout(function () { C.toast('Prototipe diperbarui: PJ item kini mengikuti kolom PJ template, jadi data demo dimulai ulang.', 'ok'); }, 400);
+    }
+  } catch (e) { /* abaikan */ }
   if (raw && !S.muat(raw)) S.hapus();
 })();

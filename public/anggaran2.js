@@ -100,7 +100,7 @@
     var h = tdet0(id), t = C.tplById(id);
     if (!t) return h;
     var adj = (window.CERDAS_PENYESUAIAN || []).filter(function (x) { return x.tpl === id; });
-    var note = adj.length ? '<div class="note info" style="margin-bottom:12px"><b>Penyesuaian 23 Nov 2026:</b> ' + adj.map(function (x) { return E(C.short(x.item)) + ' (' + E(C.PERAN[x.dari] || x.dari) + ' menjadi PJ utama)'; }).join('; ') + '.</div>' : '';
+    var note = adj.length ? '<div class="note info" style="margin-bottom:12px"><b>Kolom PJ dari xlsx terbaru pengguna (5 Des 2026):</b> ' + adj.map(function (x) { return E(C.short(x.item)) + ' ' + E(C.PERAN[x.ke] || x.ke); }).join('; ') + '.</div>' : '';
     /* ganti sel Peran PJ menjadi daftar pilihan */
     var opsi = [['', 'PJ utama']].concat(Object.keys(C.PERAN).filter(function (k) { return k !== 'PJ_UTAMA'; }).map(function (k) { return [k, C.PERAN[k]]; }));
     var i = 0;

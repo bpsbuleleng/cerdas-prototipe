@@ -49,7 +49,7 @@
         '<h4 class="wz-h">Struktur anggaran (SAKTI)</h4>' + V.angFields(o.ang, err, 'data-dang="1"') +
         '<div class="grid2">' + f('up-tgl', 'Tanggal transaksi' + W, '<input class="inp" id="up-tgl" type="date" max="' + C.todayISO() + '" value="' + E(o.tgl) + '">') +
         f('up-nilai', 'Nilai transaksi (Rp)' + W, '<input class="inp" id="up-nilai" type="number" min="1" value="' + E(o.nilai) + '">') +
-        f('up-pjUtama', 'PJ utama' + W, '<select class="sel" id="up-pjUtama"><option value="">Pilih PJ utama</option>' + C.userOptions(o.pjUtama) + '</select>') + '</div>' +
+        f('up-pjUtama', 'PJ utama' + W, '<select class="sel" id="up-pjUtama"><option value="">Pilih PJ utama</option>' + C.pjUtamaOptions(p.tim, o.pjUtama) + '</select>') + '</div>' +
         f('up-keg', 'Kegiatan' + W, '<input class="inp" id="up-keg" value="' + E(o.keg) + '">') +
         f('up-uraian', 'Uraian' + C.MK_OPSI, '<textarea class="txa" id="up-uraian" rows="2">' + E(o.uraian) + '</textarea>') + '<div class="err" id="up-e" hidden></div>';
     }

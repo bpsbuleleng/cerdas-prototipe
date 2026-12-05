@@ -34,7 +34,7 @@
     else { on = st === 'TV'; can = on ? C.can('buka_kembali', p, it) : C.can('verifikasi', p, it); }
     if (!can) {
       if (p.status !== 'BERJALAN') why = 'Paket tidak berjalan';
-      else if (k === 'serah') why = on ? 'Sudah diterima Umum' : (C.role() === 'PJ' ? 'Hanya PJ item atau PJ utama' : 'Hanya PJ atau Subbag Umum');
+      else if (k === 'serah') why = on ? 'Sudah diterima Umum' : (C.role() === 'PJ' ? 'Hanya PJ item ini (' + C.nama(it.pj) + ') atau Subbag Umum' : 'Hanya PJ item atau Subbag Umum');
       else if (k === 'terima') why = on ? 'Sudah diverifikasi' : (mv ? 'Hanya Subbag Umum' : 'Belum diserahkan');
       else why = on ? 'Hanya Subbag Umum' : (mv && it.tglTerima ? 'Hanya Subbag Umum' : 'Belum diterima');
     }

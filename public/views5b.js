@@ -1,4 +1,5 @@
-/* views5b.js: wizard Buat paket, langkah 3 (item dan tidak berlaku) dan perakit halaman */
+/* views5b.js: wizard Buat paket, langkah 2 (item dan tidak berlaku) dan perakit halaman. Sejak 5 Des 2026 wizard dua langkah:
+   PJ item terisi otomatis dari kolom PJ template, tanpa langkah penugasan peran dan tanpa penyaring PJ. */
 (function () {
   var C = window.CERDAS, E = C.esc, V = C.V;
   V.wiz3 = function (w) {
@@ -13,21 +14,30 @@
     }).join('');
     var ex = w.extra.map(function (n, i) { return '<li class="row between" style="padding:4px 0">' + E(n) + '<button class="btn sm ghost" data-action="wiz-delextra" data-idx="' + i + '" aria-label="Hapus item khusus">' + C.ic('x', 'sm') + '</button></li>'; }).join('');
     var nTb = Object.keys(w.tbOn).filter(function (k) { return w.tbOn[k]; }).length;
-    return '<p class="muted" style="margin-bottom:12px">' + tpl.items.length + ' item disalin dari template. Item bersyarat dapat ditandai tidak berlaku dengan alasan' +
+    /* ringkasan PJ item per orang, mis. "Rizq (PJ utama) 3 item, Kadek (Umum) 5 item, Ketut (PPK) 1 item" */
+    var grup = {}, urut = [];
+    tpl.items.forEach(function (t) {
+      var r = C.resolvePJ(tmp, t.r);
+      if (!grup[r.id]) { grup[r.id] = { n: 0, ket: r.id === w.pjUtama ? 'PJ utama' : (t.r ? C.PERAN[t.r] : 'PJ utama') }; urut.push(r.id); }
+      grup[r.id].n += 1;
+    });
+    var ringkas = urut.map(function (id) { return '<b>' + E(C.nama(id)) + '</b> (' + E(grup[id].ket) + ') ' + grup[id].n + ' item'; }).join(', ');
+    return '<p class="muted" style="margin-bottom:6px">' + tpl.items.length + ' item disalin dari template <b>' + E(tpl.varian) + '</b>. PJ item terisi otomatis dari kolom PJ template: ' + ringkas + '. PJ per item dapat diganti sesudah paket dibuat.</p>' +
+      '<p class="muted" style="margin-bottom:12px">Item bersyarat dapat ditandai tidak berlaku dengan alasan' +
       (C.role() === 'UMUM' ? ' (langsung berlaku karena Anda Subbag Umum).' : '; Subbag Umum yang memutuskan.') + '</p>' +
-      '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>No</th><th>Dokumen</th><th data-filter="PJ">PJ item</th><th class="nosort">Tidak berlaku</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="tblwrap"><table class="tbl rt" data-unit="item"><thead><tr><th>No</th><th>Dokumen</th><th>PJ item</th><th class="nosort">Tidak berlaku</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<div class="field" style="margin-top:16px"><label class="lbl" for="w-extra">Tambah item khusus paket <span class="mk-opsi">opsional, tidak ada di template</span></label><div class="row"><input class="inp" id="w-extra" placeholder="mis. Surat keterangan pengganti" value="' + E(w.extraDraft || '') + '" data-input="wiz-extra">' +
       '<button class="btn" data-action="wiz-addextra">' + C.ic('plus', 'sm') + 'Tambah</button></div>' + (ex ? '<ul style="margin:8px 0 0;padding-left:16px">' + ex + '</ul>' : '') + '</div>' +
       '<div class="row between wrap" style="margin-top:16px"><span class="muted sm">' + nTb + ' item ditandai tidak berlaku &middot; ' + w.extra.length + ' item khusus</span><div class="row"><button class="btn" data-action="wiz-prev">Kembali</button>' +
       '<button class="btn primary" data-action="wiz-create">' + C.ic('tick', 'sm') + 'Buat paket</button></div></div>';
   };
   V.wiz = function () {
-    var w = C.state.wiz || (C.state.wiz = C.newWiz()), steps = ['Data dasar', 'Penugasan peran', 'Item dan tidak berlaku'];
+    var w = C.state.wiz || (C.state.wiz = C.newWiz()), steps = ['Data dasar', 'Item dan tidak berlaku'];
     var head = '<ol class="steps" aria-label="Langkah pembuatan paket">' + steps.map(function (s, i) {
       var n = i + 1;
       return '<li class="' + (n === w.step ? 'on' : n < w.step ? 'done' : '') + '"' + (n === w.step ? ' aria-current="step"' : '') + '><span class="n">' + (n < w.step ? C.ic('tick', 'sm') : n) + '</span>' + s + '</li>';
     }).join('') + '</ol>';
-    var body = w.step === 1 ? V.wiz1(w) : w.step === 2 ? V.wiz2(w) : V.wiz3(w);
+    var body = w.step === 1 ? V.wiz1(w) : V.wiz3(w);
     return '<div class="crumb"><a href="#/paket">Paket SPJ</a>' + C.ic('chev-r', 'sm') + '<span>Buat paket</span></div><div class="page-h"><h2>Buat paket SPJ</h2></div>' + head + '<div class="panel"><div class="panel-b">' + body + '</div></div>';
   };
 })();
